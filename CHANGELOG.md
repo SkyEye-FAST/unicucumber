@@ -4,6 +4,10 @@ All notable changes follow the rules in [Versioning](docs/versioning.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Update Unifont lookup data and chunks to 18.0.02.
+
 ## [1.12.1] - 2026-10-22
 
 ### Changed
