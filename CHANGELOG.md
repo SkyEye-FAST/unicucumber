@@ -6,6 +6,7 @@ All notable changes follow the rules in [Versioning](docs/versioning.md).
 
 ### Changed
 
+- Migrate `CustomSelect` to Reka UI `Select` (desktop), `Combobox` (searchable desktop), and `Dialog` (narrow mobile modal), removing the global `pointerdown` listener while preserving `visualViewport` adaptation.
 - Migrate `DialogBox` to Reka UI `Dialog` with danger-dialog backdrop/focus protections, shared `.ui-button` styling, aligned responsive breakpoints, and non-blocking `NotificationCenter` interaction while dialogs are open.
 - Add `reka-ui` (`2.12.0`) and wrap the application root in `ConfigProvider` with synced locale, disabled body scroll lock, and localized assistive translations.
 - Update Unifont lookup data and chunks to 18.0.02.

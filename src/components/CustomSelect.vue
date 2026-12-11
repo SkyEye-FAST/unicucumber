@@ -1,95 +1,222 @@
 <template>
-  <div ref="root" class="custom-select" :class="{ 'is-open': open }">
-    <button
-      ref="trigger"
-      class="custom-select__trigger"
-      type="button"
-      role="combobox"
-      :aria-controls="menuId"
-      :aria-expanded="open"
-      :aria-haspopup="'listbox'"
-      :aria-label="ariaLabel"
+  <div class="custom-select" :class="{ 'is-open': open }">
+    <!-- Desktop non-searchable: Reka Select -->
+    <SelectRoot
+      v-if="!useMobileModal && !searchable"
+      :model-value="encodedModelValue"
+      :open="open"
       :disabled="disabled"
-      @click="toggle"
-      @keydown="handleTriggerKeydown"
+      @update:model-value="handleEncodedSelect"
+      @update:open="handleOpenChange"
     >
-      <span class="custom-select__value">{{
-        selectedOption?.label ?? placeholder
-      }}</span>
-      <i-material-symbols-keyboard-arrow-down
-        class="custom-select__indicator"
-        aria-hidden="true"
-      />
-    </button>
-
-    <Teleport to="body" :disabled="!useMobileModal">
-      <div
-        v-if="open"
-        class="custom-select__overlay"
-        :class="{ 'is-modal': useMobileModal }"
-        :style="mobileOverlayStyle"
-        :role="useMobileModal ? 'dialog' : undefined"
-        :aria-label="useMobileModal ? ariaLabel : undefined"
-        :aria-modal="useMobileModal ? 'true' : undefined"
-        @click.self="hide(true)"
+      <SelectTrigger
+        class="custom-select__trigger"
+        :aria-label="ariaLabel"
+        :disabled="disabled"
       >
-        <div
-          ref="menu"
-          :id="menuId"
-          class="custom-select__menu"
-          :class="{ 'custom-select__menu--modal': useMobileModal }"
+        <span class="custom-select__value">{{
+          selectedOption?.label ?? placeholder
+        }}</span>
+        <i-material-symbols-keyboard-arrow-down
+          class="custom-select__indicator"
+          aria-hidden="true"
+        />
+      </SelectTrigger>
+
+      <SelectPortal>
+        <SelectContent
+          class="custom-select__menu custom-select__menu--popper"
+          position="popper"
+          :side-offset="4"
+          :body-lock="false"
+          @pointer-down-outside="handleOutsideInteraction"
         >
-          <header v-if="useMobileModal" class="custom-select__modal-header">
-            <strong>{{ ariaLabel }}</strong>
-            <button
-              class="custom-select__close"
-              type="button"
-              :aria-label="closeLabel ?? ariaLabel"
-              @click="hide(true)"
-            >
-              <i-material-symbols-close aria-hidden="true" />
-            </button>
-          </header>
-          <div v-if="searchable" class="custom-select__search">
-            <i-material-symbols-search aria-hidden="true" />
-            <input
-              ref="searchInput"
-              v-model="query"
-              type="search"
-              :aria-label="searchLabel ?? ariaLabel"
-              @keydown="handleMenuKeydown"
-            />
-          </div>
-          <div
-            class="custom-select__options"
-            role="listbox"
-            :aria-label="ariaLabel"
-            @keydown="handleMenuKeydown"
-          >
-            <button
-              v-for="option in filteredOptions"
-              :key="String(option.value)"
+          <SelectViewport class="custom-select__options">
+            <SelectItem
+              v-for="option in options"
+              :key="encodeValue(option.value)"
               class="custom-select__option"
-              :class="{
-                'is-highlighted': option.value === highlightedValue,
-                'is-selected': option.value === modelValue,
-              }"
-              type="button"
-              role="option"
-              :aria-selected="option.value === modelValue"
+              :value="encodeValue(option.value)"
               :disabled="option.disabled"
-              tabindex="-1"
-              @click="select(option.value)"
             >
-              {{ option.label }}
-            </button>
-            <p v-if="filteredOptions.length === 0" class="custom-select__empty">
+              <SelectItemText>{{ option.label }}</SelectItemText>
+            </SelectItem>
+            <p v-if="options.length === 0" class="custom-select__empty">
               {{ emptyLabel }}
             </p>
+          </SelectViewport>
+        </SelectContent>
+      </SelectPortal>
+    </SelectRoot>
+
+    <!-- Desktop searchable: Reka Combobox -->
+    <ComboboxRoot
+      v-else-if="!useMobileModal && searchable"
+      class="custom-select__combobox"
+      :model-value="encodedModelValue"
+      :open="open"
+      :disabled="disabled"
+      :ignore-filter="true"
+      :reset-search-term-on-blur="false"
+      :reset-search-term-on-select="false"
+      @update:model-value="handleEncodedSelect"
+      @update:open="handleOpenChange"
+    >
+      <ComboboxAnchor as-child>
+        <ComboboxTrigger as-child>
+          <button
+            class="custom-select__trigger"
+            type="button"
+            role="combobox"
+            tabindex="0"
+            :aria-label="ariaLabel"
+            :disabled="disabled"
+            @keydown.arrow-down.prevent="openFromTrigger"
+            @keydown.arrow-up.prevent="openFromTrigger"
+          >
+            <span class="custom-select__value">{{
+              selectedOption?.label ?? placeholder
+            }}</span>
+            <i-material-symbols-keyboard-arrow-down
+              class="custom-select__indicator"
+              aria-hidden="true"
+            />
+          </button>
+        </ComboboxTrigger>
+      </ComboboxAnchor>
+
+      <!-- Keep ComboboxContent inside ComboboxRoot so Reka's aria-hidden isolation never hides it. -->
+      <ComboboxPortal disabled>
+        <ComboboxContent
+          class="custom-select__menu custom-select__menu--popper"
+          position="popper"
+          :side-offset="4"
+          :body-lock="false"
+          @pointer-down-outside="handleOutsideInteraction"
+        >
+          <div class="custom-select__search">
+            <i-material-symbols-search aria-hidden="true" />
+            <ComboboxInput
+              v-model="query"
+              type="search"
+              role="searchbox"
+              :aria-label="searchLabel ?? ariaLabel"
+              :auto-focus="true"
+            />
           </div>
-        </div>
-      </div>
-    </Teleport>
+          <ComboboxViewport class="custom-select__options">
+            <ComboboxItem
+              v-for="option in filteredOptions"
+              :key="encodeValue(option.value)"
+              class="custom-select__option"
+              :value="encodeValue(option.value)"
+              :disabled="option.disabled"
+              :text-value="option.label"
+            >
+              {{ option.label }}
+            </ComboboxItem>
+            <ComboboxEmpty class="custom-select__empty">
+              {{ emptyLabel }}
+            </ComboboxEmpty>
+          </ComboboxViewport>
+        </ComboboxContent>
+      </ComboboxPortal>
+    </ComboboxRoot>
+
+    <!-- Narrow viewport modal drawer: Reka Dialog -->
+    <DialogRoot
+      v-else
+      :open="open"
+      :modal="true"
+      @update:open="handleOpenChange"
+    >
+      <DialogTrigger as-child>
+        <button
+          class="custom-select__trigger"
+          type="button"
+          role="combobox"
+          :aria-label="ariaLabel"
+          :disabled="disabled"
+          @keydown="handleMobileTriggerKeydown"
+        >
+          <span class="custom-select__value">{{
+            selectedOption?.label ?? placeholder
+          }}</span>
+          <i-material-symbols-keyboard-arrow-down
+            class="custom-select__indicator"
+            aria-hidden="true"
+          />
+        </button>
+      </DialogTrigger>
+
+      <DialogPortal force-mount>
+        <DialogContent
+          class="custom-select__overlay is-modal"
+          :style="mobileOverlayStyle"
+          :aria-label="ariaLabel"
+          :aria-describedby="undefined"
+          @open-auto-focus="handleMobileOpenAutoFocus"
+          @pointer-down-outside="handleOutsideInteraction"
+          @interact-outside="handleOutsideInteraction"
+          @click.self="handleOpenChange(false)"
+        >
+          <div class="custom-select__menu custom-select__menu--modal">
+            <header class="custom-select__modal-header">
+              <DialogTitle as="strong">{{ ariaLabel }}</DialogTitle>
+              <DialogClose as-child>
+                <button
+                  class="custom-select__close"
+                  type="button"
+                  :aria-label="closeLabel ?? ariaLabel"
+                >
+                  <i-material-symbols-close aria-hidden="true" />
+                </button>
+              </DialogClose>
+            </header>
+            <div v-if="searchable" class="custom-select__search">
+              <i-material-symbols-search aria-hidden="true" />
+              <input
+                ref="mobileSearchInput"
+                v-model="query"
+                type="search"
+                :aria-label="searchLabel ?? ariaLabel"
+                @keydown="handleMobileMenuKeydown"
+              />
+            </div>
+            <div
+              class="custom-select__options"
+              role="listbox"
+              :aria-label="ariaLabel"
+              @keydown="handleMobileMenuKeydown"
+            >
+              <button
+                v-for="option in filteredOptions"
+                :key="encodeValue(option.value)"
+                class="custom-select__option"
+                :class="{
+                  'is-highlighted': option.value === highlightedValue,
+                  'is-selected': option.value === modelValue,
+                }"
+                type="button"
+                role="option"
+                :aria-selected="option.value === modelValue"
+                :disabled="option.disabled"
+                tabindex="-1"
+                @click="selectOption(option.value)"
+              >
+                {{ option.label }}
+              </button>
+              <p
+                v-if="filteredOptions.length === 0"
+                class="custom-select__empty"
+              >
+                {{ emptyLabel }}
+              </p>
+            </div>
+          </div>
+        </DialogContent>
+      </DialogPortal>
+    </DialogRoot>
   </div>
 </template>
 
@@ -100,9 +227,36 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
-  useId,
   watch,
+  type CSSProperties,
 } from 'vue'
+
+import {
+  ComboboxAnchor,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxPortal,
+  ComboboxRoot,
+  ComboboxTrigger,
+  ComboboxViewport,
+  DialogClose,
+  DialogContent,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+  DialogTrigger,
+  SelectContent,
+  SelectItem,
+  SelectItemText,
+  SelectPortal,
+  SelectRoot,
+  SelectTrigger,
+  SelectViewport,
+} from 'reka-ui'
+
+import { isNotificationEventTarget } from '@/utils/overlayStack'
 
 export interface CustomSelectOption {
   value: string | number
@@ -137,17 +291,34 @@ const emit = defineEmits<{
   'update:modelValue': [value: string | number]
 }>()
 
-const root = ref<HTMLElement | null>(null)
-const trigger = ref<HTMLButtonElement | null>(null)
-const menu = ref<HTMLElement | null>(null)
-const searchInput = ref<HTMLInputElement | null>(null)
+const narrowViewportQuery =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 719px)')
+    : null
+const mobileSearchInput = ref<HTMLInputElement | null>(null)
 const open = ref(false)
-const isNarrowViewport = ref(false)
+const isNarrowViewport = ref(narrowViewportQuery?.matches ?? false)
 const query = ref('')
 const highlightedValue = ref<string | number | null>(null)
-const visualViewportHeight = ref<number | null>(null)
-const visualViewportOffsetTop = ref(0)
-const menuId = `custom-select-${useId()}`
+const visualViewportHeight = ref<number | null>(
+  typeof window !== 'undefined'
+    ? (window.visualViewport?.height ?? null)
+    : null,
+)
+const visualViewportOffsetTop = ref(
+  typeof window !== 'undefined' ? (window.visualViewport?.offsetTop ?? 0) : 0,
+)
+
+// Reka SelectItem / ComboboxItem forbid empty-string values and rely on string keys.
+const encodeValue = (value: string | number): string =>
+  typeof value === 'number' ? `n:${value}` : `s:${value}`
+
+const encodedModelValue = computed(() => {
+  const match = props.options.find(
+    (option) => option.value === props.modelValue,
+  )
+  return match ? encodeValue(match.value) : undefined
+})
 
 const selectedOption = computed(() =>
   props.options.find((option) => option.value === props.modelValue),
@@ -155,7 +326,7 @@ const selectedOption = computed(() =>
 const useMobileModal = computed(
   () => props.mobileModal && isNarrowViewport.value,
 )
-const mobileOverlayStyle = computed(() => {
+const mobileOverlayStyle = computed<CSSProperties | undefined>(() => {
   if (!useMobileModal.value || visualViewportHeight.value === null) {
     return undefined
   }
@@ -175,6 +346,9 @@ const filteredOptions = computed(() => {
   )
 })
 
+const firstEnabledOption = (): CustomSelectOption | undefined =>
+  filteredOptions.value.find((option) => !option.disabled)
+
 const setInitialHighlight = (): void => {
   const selected = filteredOptions.value.find(
     (option) => option.value === props.modelValue && !option.disabled,
@@ -182,32 +356,40 @@ const setInitialHighlight = (): void => {
   highlightedValue.value =
     selected?.value ?? firstEnabledOption()?.value ?? null
 }
-const firstEnabledOption = (): CustomSelectOption | undefined =>
-  filteredOptions.value.find((option) => !option.disabled)
 
-const show = (): void => {
-  if (props.disabled) return
-  open.value = true
+const handleOpenChange = (nextOpen: boolean): void => {
+  if (nextOpen && props.disabled) return
+  open.value = nextOpen
   query.value = ''
-  setInitialHighlight()
-  void nextTick(() => {
-    if (props.searchable) searchInput.value?.focus()
-    // Menus inside scrollable panels may open below the visible area.
-    if (!useMobileModal.value)
-      menu.value?.scrollIntoView?.({ block: 'nearest' })
-  })
+  if (nextOpen) {
+    setInitialHighlight()
+    if (useMobileModal.value && props.searchable) {
+      void nextTick(() => mobileSearchInput.value?.focus())
+    }
+  } else {
+    highlightedValue.value = null
+  }
 }
-const hide = (restoreFocus = false): void => {
-  open.value = false
-  query.value = ''
-  highlightedValue.value = null
-  if (restoreFocus) void nextTick(() => trigger.value?.focus())
+
+const openFromTrigger = (): void => {
+  if (!props.disabled) handleOpenChange(true)
 }
-const toggle = (): void => (open.value ? hide() : show())
-const select = (value: string | number): void => {
+
+const handleEncodedSelect = (encoded: unknown): void => {
+  if (typeof encoded !== 'string') return
+  const matched = props.options.find(
+    (option) => encodeValue(option.value) === encoded,
+  )
+  if (matched) {
+    emit('update:modelValue', matched.value)
+  }
+}
+
+const selectOption = (value: string | number): void => {
   emit('update:modelValue', value)
-  hide(true)
+  handleOpenChange(false)
 }
+
 const moveHighlight = (direction: 1 | -1): void => {
   const available = filteredOptions.value.filter((option) => !option.disabled)
   if (!available.length) return
@@ -222,27 +404,24 @@ const moveHighlight = (direction: 1 | -1): void => {
       : (currentIndex + direction + available.length) % available.length
   highlightedValue.value = available[nextIndex]?.value ?? null
 }
+
 const selectHighlighted = (): void => {
   const option = filteredOptions.value.find(
     (candidate) => candidate.value === highlightedValue.value,
   )
-  if (option && !option.disabled) select(option.value)
+  if (option && !option.disabled) selectOption(option.value)
 }
-const handleTriggerKeydown = (event: KeyboardEvent): void => {
+
+const handleMobileTriggerKeydown = (event: KeyboardEvent): void => {
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
-    if (!open.value) show()
+    if (!open.value) handleOpenChange(true)
     moveHighlight(event.key === 'ArrowDown' ? 1 : -1)
-  } else if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    toggle()
   }
 }
-const handleMenuKeydown = (event: KeyboardEvent): void => {
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    hide(true)
-  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+
+const handleMobileMenuKeydown = (event: KeyboardEvent): void => {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
     moveHighlight(event.key === 'ArrowDown' ? 1 : -1)
   } else if (event.key === 'Home') {
@@ -258,14 +437,17 @@ const handleMenuKeydown = (event: KeyboardEvent): void => {
     selectHighlighted()
   }
 }
-const handleDocumentPointerDown = (event: PointerEvent): void => {
-  const target = event.target as Node
-  if (
-    open.value &&
-    !root.value?.contains(target) &&
-    !menu.value?.contains(target)
-  ) {
-    hide()
+
+const handleMobileOpenAutoFocus = (event: Event): void => {
+  if (props.searchable && mobileSearchInput.value) {
+    event.preventDefault()
+    mobileSearchInput.value.focus()
+  }
+}
+
+const handleOutsideInteraction = (event: Event): void => {
+  if (isNotificationEventTarget(event)) {
+    event.preventDefault()
   }
 }
 
@@ -273,12 +455,13 @@ watch(query, setInitialHighlight)
 watch(
   () => props.disabled,
   (disabled) => {
-    if (disabled) hide()
+    if (disabled) handleOpenChange(false)
   },
 )
+watch(useMobileModal, () => {
+  if (open.value) handleOpenChange(false)
+})
 
-document.addEventListener('pointerdown', handleDocumentPointerDown)
-let narrowViewportQuery: MediaQueryList | null = null
 const handleNarrowViewportChange = (event: MediaQueryListEvent): void => {
   isNarrowViewport.value = event.matches
 }
@@ -289,15 +472,15 @@ const updateVisualViewport = (): void => {
 }
 
 onMounted(() => {
-  narrowViewportQuery = window.matchMedia('(max-width: 719px)')
-  isNarrowViewport.value = narrowViewportQuery.matches
-  narrowViewportQuery.addEventListener('change', handleNarrowViewportChange)
+  if (narrowViewportQuery) {
+    isNarrowViewport.value = narrowViewportQuery.matches
+    narrowViewportQuery.addEventListener('change', handleNarrowViewportChange)
+  }
   updateVisualViewport()
   window.visualViewport?.addEventListener('resize', updateVisualViewport)
   window.visualViewport?.addEventListener('scroll', updateVisualViewport)
 })
 onBeforeUnmount(() => {
-  document.removeEventListener('pointerdown', handleDocumentPointerDown)
   narrowViewportQuery?.removeEventListener('change', handleNarrowViewportChange)
   window.visualViewport?.removeEventListener('resize', updateVisualViewport)
   window.visualViewport?.removeEventListener('scroll', updateVisualViewport)
@@ -307,6 +490,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .custom-select {
   position: relative;
+  min-width: 0;
+}
+
+.custom-select__combobox {
   min-width: 0;
 }
 
@@ -328,10 +515,12 @@ onBeforeUnmount(() => {
 }
 
 .custom-select__trigger:hover:not(:disabled),
+.custom-select__trigger[data-state='open'],
 .custom-select.is-open .custom-select__trigger {
   border-color: var(--primary-color);
 }
 
+.custom-select__trigger[data-state='open'],
 .custom-select.is-open .custom-select__trigger {
   box-shadow: 0 0 0 2px var(--focus-ring);
 }
@@ -349,21 +538,30 @@ onBeforeUnmount(() => {
   transition: transform 160ms ease;
 }
 
+.custom-select__trigger[data-state='open'] .custom-select__indicator,
 .custom-select.is-open .custom-select__indicator {
   transform: rotate(180deg);
 }
 
 .custom-select__menu {
-  position: absolute;
-  z-index: var(--z-dropdown);
-  inset-block-start: calc(100% + 0.3rem);
-  inset-inline: 0;
-  min-width: max-content;
   overflow: hidden;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--dialog-background);
   box-shadow: 0 8px 24px var(--shadow-color);
+}
+
+.custom-select__menu--popper {
+  position: relative;
+  z-index: var(--z-select-modal);
+  display: flex;
+  flex-direction: column;
+  min-width: max(
+    var(--reka-select-trigger-width, var(--reka-combobox-trigger-width, 0px)),
+    max-content
+  );
+  max-width: calc(100vw - 1rem);
+  max-height: min(22rem, 60dvh, var(--reka-popper-available-height, 22rem));
 }
 
 .custom-select__overlay.is-modal {
@@ -408,6 +606,7 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
+  cursor: pointer;
 }
 
 .custom-select__search {
@@ -437,7 +636,9 @@ onBeforeUnmount(() => {
 .custom-select__option {
   width: 100%;
   min-height: 2.25rem;
-  display: block;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
   padding: 0.45rem 0.55rem;
   border: 0;
   border-radius: var(--radius-sm);
@@ -448,14 +649,23 @@ onBeforeUnmount(() => {
   text-align: start;
 }
 
-.custom-select__option:hover:not(:disabled),
-.custom-select__option.is-highlighted {
+.custom-select__option:hover:not(:disabled, [data-disabled]),
+.custom-select__option.is-highlighted,
+.custom-select__option[data-highlighted] {
   background: var(--background-hover);
+  outline: none;
 }
 
-.custom-select__option.is-selected {
+.custom-select__option.is-selected,
+.custom-select__option[data-state='checked'] {
   color: var(--primary-text);
   font-weight: 700;
+}
+
+.custom-select__option[data-disabled],
+.custom-select__option:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 .custom-select__empty {
