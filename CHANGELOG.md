@@ -8,6 +8,10 @@ All notable changes follow the rules in [Versioning](docs/versioning.md).
 
 - Update Unifont lookup data and chunks to 18.0.02.
 
+### Fixed
+
+- Add missing `--space-5` spacing token and unify `z-index` layering tokens so `DialogBox` always appears above full-screen modal workspaces.
+
 ## [1.12.1] - 2026-10-22
 
 ### Changed

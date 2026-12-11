@@ -189,7 +189,7 @@ const chooseAction = (action: MobileAction): void => {
 @media (max-width: 719px) {
   .mobile-command-bar {
     position: fixed;
-    z-index: 60;
+    z-index: var(--z-sticky);
     right: 0;
     bottom: 0;
     left: 0;

@@ -1430,7 +1430,7 @@ const handlePasteStart = (): void => {
   max-width: calc(100vw - 2rem);
   border-right: 1px solid var(--border-color);
   transform: translateX(-100%);
-  z-index: 1000;
+  z-index: var(--z-sidebar);
   overflow: hidden;
   will-change: transform;
 }
@@ -1613,7 +1613,7 @@ const handlePasteStart = (): void => {
   justify-content: center;
   color: var(--text-secondary);
   transition: all 0.2s ease;
-  z-index: 1001;
+  z-index: calc(var(--z-sidebar) + 1);
 }
 
 .btn-close-sidebar:hover {

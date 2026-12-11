@@ -248,7 +248,7 @@ const runCommand = (command: EditorCommand): void => {
 .tool-sheet {
   width: min(32rem, calc(100vw - 1rem));
   position: absolute;
-  z-index: 45;
+  z-index: var(--z-dropdown);
   top: calc(100% + 0.35rem);
   right: 0;
   left: auto;

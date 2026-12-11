@@ -794,7 +794,7 @@ onUnmounted(() => {
 <style scoped>
 .composition-overlay {
   position: fixed;
-  z-index: 1200;
+  z-index: var(--z-modal);
   inset: 0;
   display: grid;
   place-items: center;

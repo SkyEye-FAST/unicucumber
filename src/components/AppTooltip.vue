@@ -210,7 +210,7 @@ onScopeDispose(() => {
 <style scoped>
 .app-tooltip {
   position: fixed;
-  z-index: 10000;
+  z-index: var(--z-tooltip);
   width: max-content;
   max-width: min(22rem, calc(100vw - 1rem));
   transition: none;

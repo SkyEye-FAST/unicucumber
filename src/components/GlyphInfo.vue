@@ -497,7 +497,7 @@ const encodingInfo = computed(() => {
 
 .code-point-error {
   position: absolute;
-  z-index: 51;
+  z-index: calc(var(--z-sticky) + 1);
   top: calc(100% + 0.25rem);
   left: 0;
   max-width: min(24rem, calc(100vw - 2rem));
@@ -550,7 +550,7 @@ const encodingInfo = computed(() => {
 
 .encoding-info-panel {
   position: absolute;
-  z-index: 50;
+  z-index: var(--z-sticky);
   top: calc(100% + 0.45rem);
   left: 0;
   width: min(32rem, calc(100vw - 2rem));

@@ -260,7 +260,7 @@ const handleKeydown = (event: KeyboardEvent): void => {
 <style scoped>
 .image-import-overlay {
   position: fixed;
-  z-index: 1300;
+  z-index: var(--z-modal);
   inset: 0;
   display: grid;
   place-items: center;

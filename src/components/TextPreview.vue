@@ -470,13 +470,13 @@ onBeforeUnmount(() => {
 .text-preview-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1190;
+  z-index: var(--z-modal);
   background: color-mix(in srgb, var(--modal-overlay) 62%, transparent);
 }
 
 .text-preview-drawer {
   position: fixed;
-  z-index: 1191;
+  z-index: calc(var(--z-modal) + 1);
   right: 0;
   bottom: 0;
   left: 0;

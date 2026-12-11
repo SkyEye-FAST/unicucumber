@@ -666,7 +666,7 @@ const exportSheet = (): void => {
   position: absolute;
   inset-block-start: calc(100% + 0.35rem);
   inset-inline-end: 0;
-  z-index: 30;
+  z-index: var(--z-dropdown);
   width: min(34rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 12rem);
   padding: 0.35rem;
@@ -753,7 +753,7 @@ const exportSheet = (): void => {
 .library-export-options label:last-child :deep(.custom-select__menu) {
   inset-block-start: auto;
   inset-block-end: calc(100% + 0.3rem);
-  z-index: 60;
+  z-index: var(--z-sticky);
 }
 
 /* Density selection and bulk actions. */
@@ -944,7 +944,7 @@ const exportSheet = (): void => {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 28;
+    z-index: calc(var(--z-dropdown) - 2);
     background: color-mix(in srgb, var(--modal-overlay) 45%, transparent);
   }
 
@@ -953,7 +953,7 @@ const exportSheet = (): void => {
     inset-block-start: auto;
     inset-block-end: max(0.5rem, env(safe-area-inset-bottom));
     inset-inline: 0.5rem;
-    z-index: 30;
+    z-index: var(--z-dropdown);
     width: auto;
     max-width: none;
     max-height: min(80dvh, calc(100dvh - 3.5rem));

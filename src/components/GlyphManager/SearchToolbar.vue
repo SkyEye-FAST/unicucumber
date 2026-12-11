@@ -312,7 +312,7 @@ const sheetScaleOptions: CustomSelectOption[] = [
 .export-options label:last-child :deep(.custom-select__menu) {
   inset-block-start: auto;
   inset-block-end: calc(100% + 0.3rem);
-  z-index: 60;
+  z-index: var(--z-sticky);
 }
 
 /* A select list must be able to escape the scrollable export menu. */
@@ -340,7 +340,7 @@ const sheetScaleOptions: CustomSelectOption[] = [
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 18;
+    z-index: calc(var(--z-dropdown) - 2);
     background: color-mix(in srgb, var(--modal-overlay) 45%, transparent);
   }
 
@@ -349,7 +349,7 @@ const sheetScaleOptions: CustomSelectOption[] = [
     inset-block-start: auto;
     inset-block-end: max(0.5rem, env(safe-area-inset-bottom));
     inset-inline: 0.5rem;
-    z-index: 20;
+    z-index: var(--z-dropdown);
     width: auto;
     max-width: none;
     max-height: min(80dvh, calc(100dvh - 3.5rem));

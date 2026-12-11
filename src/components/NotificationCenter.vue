@@ -85,7 +85,7 @@ const runAction = (notification: AppNotification): void => {
 <style scoped>
 .notification-region {
   position: fixed;
-  z-index: 2000;
+  z-index: var(--z-toast);
   bottom: max(0.75rem, env(safe-area-inset-bottom));
   right: max(0.75rem, env(safe-area-inset-right));
   width: min(24rem, calc(100vw - 1.5rem));

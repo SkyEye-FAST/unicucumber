@@ -354,7 +354,7 @@ onBeforeUnmount(() => {
 
 .custom-select__menu {
   position: absolute;
-  z-index: 30;
+  z-index: var(--z-dropdown);
   inset-block-start: calc(100% + 0.3rem);
   inset-inline: 0;
   min-width: max-content;
@@ -367,7 +367,7 @@ onBeforeUnmount(() => {
 
 .custom-select__overlay.is-modal {
   position: fixed;
-  z-index: 1400;
+  z-index: var(--z-select-modal);
   inset: 0;
   display: grid;
   align-items: end;

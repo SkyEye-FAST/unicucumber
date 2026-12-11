@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .offline-indicator {
   position: fixed;
-  z-index: 55;
+  z-index: var(--z-sticky);
   right: max(0.6rem, env(safe-area-inset-right));
   bottom: calc(0.6rem + env(safe-area-inset-bottom));
   min-height: 2.25rem;

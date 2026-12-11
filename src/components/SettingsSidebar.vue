@@ -1141,14 +1141,14 @@ const confirmReset = (): void => {
 .settings-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1090;
+  z-index: var(--z-drawer);
   background: color-mix(in srgb, var(--modal-overlay) 58%, transparent);
 }
 
 .settings-sidebar {
   position: fixed;
   inset: 0 0 0 auto;
-  z-index: 1091;
+  z-index: calc(var(--z-drawer) + 1);
   width: clamp(20rem, 30vw, 24rem);
   height: 100dvh;
   border-left: 1px solid var(--border-color);
