@@ -5,116 +5,175 @@
     role="toolbar"
     :aria-label="$t('tools.toolbar')"
   >
-    <button
-      v-for="tool in primaryTools"
-      :key="tool.id"
-      type="button"
-      class="tool-button"
-      :class="{ active: currentTool === tool.id }"
-      :aria-label="$t(tool.label)"
-      :data-tooltip="shortcutTooltip($t(tool.label), tool.id)"
-      @click="updateTool(tool.id)"
+    <ToggleGroupRoot
+      type="single"
+      class="tool-group"
+      :model-value="currentTool"
+      roving-focus
+      @update:model-value="handleToolGroupChange"
     >
-      <i-material-symbols-draw-outline v-if="tool.id === 'draw'" class="icon" />
-      <i-material-symbols-auto-fix-high
-        v-else-if="tool.id === 'smartDraw'"
-        class="icon"
-      />
-      <i-material-symbols-ink-eraser-outline
-        v-else-if="tool.id === 'erase'"
-        class="icon"
-      />
-      <i-material-symbols-select
-        v-else-if="tool.id === 'select'"
-        class="icon"
-      />
-      <i-material-symbols-pan-tool-outline v-else class="icon" />
-    </button>
-
-    <details
-      ref="overflowRef"
-      class="tool-overflow"
-      @keydown.esc="closeOverflow(true)"
-    >
-      <summary
+      <ToggleGroupItem
+        v-for="tool in primaryTools"
+        :key="tool.id"
+        :value="tool.id"
+        :disabled="isPrimaryToolDisabled(tool.id)"
         class="tool-button"
-        :class="{
-          active: secondaryTools.some((tool) => tool.id === currentTool),
-        }"
-        :aria-label="$t('tools.more')"
+        :class="{ active: currentTool === tool.id }"
+        :aria-label="$t(tool.label)"
+        :data-tooltip="shortcutTooltip($t(tool.label), tool.id)"
       >
-        <i-material-symbols-more-horiz class="icon" />
-      </summary>
-      <div class="tool-sheet">
-        <div
-          class="tool-sheet-group tool-sheet-group--tools"
-          role="group"
-          :aria-label="$t('tools.secondary')"
+        <i-material-symbols-draw-outline
+          v-if="tool.id === 'draw'"
+          class="icon"
+          aria-hidden="true"
+        />
+        <i-material-symbols-auto-fix-high
+          v-else-if="tool.id === 'smartDraw'"
+          class="icon"
+          aria-hidden="true"
+        />
+        <i-material-symbols-ink-eraser-outline
+          v-else-if="tool.id === 'erase'"
+          class="icon"
+          aria-hidden="true"
+        />
+        <i-material-symbols-select
+          v-else-if="tool.id === 'select'"
+          class="icon"
+          aria-hidden="true"
+        />
+        <i-material-symbols-pan-tool-outline
+          v-else
+          class="icon"
+          aria-hidden="true"
+        />
+      </ToggleGroupItem>
+    </ToggleGroupRoot>
+
+    <PopoverRoot v-model:open="overflowOpen">
+      <PopoverTrigger as-child>
+        <button
+          type="button"
+          class="tool-button tool-overflow-trigger"
+          :class="{
+            active: secondaryTools.some((tool) => tool.id === currentTool),
+          }"
+          :aria-label="$t('tools.more')"
+          :data-tooltip="$t('tools.more')"
         >
-          <button
-            v-for="tool in secondaryTools"
-            :key="tool.id"
-            type="button"
-            :class="{ active: currentTool === tool.id }"
-            :aria-label="$t(tool.label)"
-            :data-tooltip="shortcutTooltip($t(tool.label), tool.id)"
-            @click="updateTool(tool.id)"
-          >
-            <i-material-symbols-format-color-fill
-              v-if="tool.id === 'fill'"
-              class="icon"
-            />
-            <i-material-symbols-diagonal-line
-              v-else-if="tool.id === 'line'"
-              class="icon"
-            />
-            <i-material-symbols-rectangle-outline
-              v-else-if="tool.id === 'rectangle'"
-              class="icon"
-            />
-            <i-material-symbols-rectangle v-else class="icon" />
-          </button>
-        </div>
-        <div
-          class="tool-sheet-group tool-sheet-group--transforms"
-          role="group"
-          :aria-label="$t('tools.transforms')"
+          <i-material-symbols-more-horiz class="icon" aria-hidden="true" />
+        </button>
+      </PopoverTrigger>
+
+      <PopoverPortal>
+        <PopoverContent
+          class="tool-sheet"
+          side="left"
+          align="start"
+          :side-offset="8"
+          data-tooltip-group
+          @pointer-down-outside="handleOutsideInteraction"
         >
-          <button
-            type="button"
-            :aria-label="$t('tools.invert')"
-            @click="runCommand({ type: 'invert' })"
+          <div
+            class="tool-sheet-group tool-sheet-group--tools"
+            role="group"
+            :aria-label="$t('tools.secondary')"
           >
-            <i-material-symbols-invert-colors class="icon" />
-          </button>
-          <button
-            type="button"
-            :aria-label="$t('tools.flip_horizontal')"
-            @click="runCommand({ type: 'flipHorizontal' })"
+            <button
+              v-for="tool in secondaryTools"
+              :key="tool.id"
+              type="button"
+              :class="{ active: currentTool === tool.id }"
+              :aria-label="$t(tool.label)"
+              :data-tooltip="shortcutTooltip($t(tool.label), tool.id)"
+              @click="updateTool(tool.id)"
+            >
+              <i-material-symbols-format-color-fill
+                v-if="tool.id === 'fill'"
+                class="icon"
+                aria-hidden="true"
+              />
+              <i-material-symbols-diagonal-line
+                v-else-if="tool.id === 'line'"
+                class="icon"
+                aria-hidden="true"
+              />
+              <i-material-symbols-rectangle-outline
+                v-else-if="tool.id === 'rectangle'"
+                class="icon"
+                aria-hidden="true"
+              />
+              <i-material-symbols-rectangle
+                v-else
+                class="icon"
+                aria-hidden="true"
+              />
+              <span class="tool-sheet-label">{{ $t(tool.label) }}</span>
+            </button>
+          </div>
+          <div
+            class="tool-sheet-group tool-sheet-group--transforms"
+            role="group"
+            :aria-label="$t('tools.transforms')"
           >
-            <i-material-symbols-flip class="icon" />
-          </button>
-          <button
-            type="button"
-            :aria-label="$t('tools.flip_vertical')"
-            @click="runCommand({ type: 'flipVertical' })"
-          >
-            <i-material-symbols-flip class="icon vertical" />
-          </button>
-        </div>
-      </div>
-    </details>
+            <button
+              type="button"
+              :aria-label="$t('tools.invert')"
+              @click="runCommand({ type: 'invert' })"
+            >
+              <i-material-symbols-invert-colors
+                class="icon"
+                aria-hidden="true"
+              />
+              <span class="tool-sheet-label">{{ $t('tools.invert') }}</span>
+            </button>
+            <button
+              type="button"
+              :aria-label="$t('tools.flip_horizontal')"
+              @click="runCommand({ type: 'flipHorizontal' })"
+            >
+              <i-material-symbols-flip class="icon" aria-hidden="true" />
+              <span class="tool-sheet-label">{{
+                $t('tools.flip_horizontal')
+              }}</span>
+            </button>
+            <button
+              type="button"
+              :aria-label="$t('tools.flip_vertical')"
+              @click="runCommand({ type: 'flipVertical' })"
+            >
+              <i-material-symbols-flip
+                class="icon vertical"
+                aria-hidden="true"
+              />
+              <span class="tool-sheet-label">{{
+                $t('tools.flip_vertical')
+              }}</span>
+            </button>
+          </div>
+        </PopoverContent>
+      </PopoverPortal>
+    </PopoverRoot>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 
+import {
+  PopoverContent,
+  PopoverPortal,
+  PopoverRoot,
+  PopoverTrigger,
+  ToggleGroupItem,
+  ToggleGroupRoot,
+} from 'reka-ui'
 import { useI18n } from 'vue-i18n'
 
+import { useShortcuts } from '@/composables/useShortcuts'
 import type { EditorCommand } from '@/types/editor'
 import type { EditorTool } from '@/types/glyph'
-import { useShortcuts } from '@/composables/useShortcuts'
+import { isNotificationEventTarget } from '@/utils/overlayStack'
 
 interface Props {
   modelValue: number
@@ -140,7 +199,7 @@ const emit = defineEmits<{
 
 const { t: $t } = useI18n()
 const { shortcutTooltip } = useShortcuts()
-const overflowRef = ref<HTMLDetailsElement | null>(null)
+const overflowOpen = ref(false)
 
 const primaryTools = [
   { id: 'smartDraw', label: 'tools.smart_draw' },
@@ -160,17 +219,16 @@ const secondaryTools = [
   },
 ] satisfies Array<{ id: EditorTool; label: string }>
 
-const closeOverflow = (restoreFocus = false): void => {
-  const overflow = overflowRef.value
-  if (!overflow?.open) return
-  overflow.open = false
-  if (restoreFocus) {
-    overflow.querySelector<HTMLElement>('summary')?.focus()
-  }
+const isPrimaryToolDisabled = (tool: EditorTool): boolean =>
+  (props.disabled && (tool === 'draw' || tool === 'erase')) ||
+  (tool === 'select' && !props.enableSelection)
+
+const closeOverflow = (): void => {
+  overflowOpen.value = false
 }
 
 const updateTool = (tool: EditorTool): void => {
-  if (props.disabled && (tool === 'draw' || tool === 'erase')) return
+  if (isPrimaryToolDisabled(tool)) return
   emit('update:currentTool', tool)
   if (tool === 'draw') emit('update:modelValue', 1)
   else if (tool === 'erase') emit('update:modelValue', 0)
@@ -178,9 +236,20 @@ const updateTool = (tool: EditorTool): void => {
   closeOverflow()
 }
 
+const handleToolGroupChange = (nextTool: unknown): void => {
+  if (typeof nextTool !== 'string') return
+  updateTool(nextTool as EditorTool)
+}
+
 const runCommand = (command: EditorCommand): void => {
   emit('command', command)
   closeOverflow()
+}
+
+const handleOutsideInteraction = (event: Event): void => {
+  if (isNotificationEventTarget(event)) {
+    event.preventDefault()
+  }
 }
 </script>
 
@@ -192,8 +261,11 @@ const runCommand = (command: EditorCommand): void => {
   position: relative;
 }
 
-.tool-button,
-.tool-overflow > summary {
+.tool-group {
+  display: contents;
+}
+
+.tool-button {
   position: relative;
   min-width: var(--control-height);
   min-height: var(--control-height);
@@ -204,54 +276,38 @@ const runCommand = (command: EditorCommand): void => {
   padding: 0.45rem 0;
   border: 1px solid var(--border-color);
   border-inline-end-width: 0;
-  background: var(--background-active);
+  background: var(--background-light);
   color: var(--text-color);
   cursor: pointer;
-  list-style: none;
 }
 
-.tool-buttons > .tool-button:first-child {
+.tool-group > .tool-button:first-child {
   border-start-start-radius: var(--radius-sm);
   border-end-start-radius: var(--radius-sm);
 }
 
-.tool-overflow {
-  display: flex;
-  flex: 1;
-}
-
-.tool-overflow > summary {
-  width: 100%;
-  box-sizing: border-box;
+.tool-overflow-trigger {
   border-inline-end-width: 1px;
   border-start-end-radius: var(--radius-sm);
   border-end-end-radius: var(--radius-sm);
 }
 
-.tool-overflow > summary::-webkit-details-marker {
-  display: none;
-}
-
 .tool-button.active,
-.tool-overflow > summary.active {
+.tool-button[data-state='on'] {
   border-color: var(--primary-color);
   background: var(--primary-color);
   color: var(--on-primary);
 }
 
-.tool-button:hover:not(.active),
-.tool-overflow > summary:hover:not(.active) {
+.tool-button:hover:not(.active, [data-state='on'], :disabled) {
   border-color: var(--border-hover);
   background: var(--background-hover);
 }
 
 .tool-sheet {
   width: min(32rem, calc(100vw - 1rem));
-  position: absolute;
+  position: relative;
   z-index: var(--z-dropdown);
-  top: calc(100% + 0.35rem);
-  right: 0;
-  left: auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.6rem;
@@ -260,10 +316,6 @@ const runCommand = (command: EditorCommand): void => {
   border-radius: var(--radius-md);
   background: var(--background-light);
   box-shadow: 0 4px 14px var(--modal-overlay);
-}
-
-.tool-overflow:not([open]) .tool-sheet {
-  display: none;
 }
 
 .tool-sheet-group {
@@ -283,13 +335,24 @@ const runCommand = (command: EditorCommand): void => {
   background: var(--background-base);
   color: var(--text-color);
   font-family: var(--normal-font);
+  font-size: 0.875rem;
   cursor: pointer;
+}
+
+.tool-sheet button:hover:not(.active) {
+  border-color: var(--border-hover);
+  background: var(--background-hover);
 }
 
 .tool-sheet button.active {
   border-color: var(--primary-color);
   background: var(--primary-color);
   color: var(--on-primary);
+}
+
+.tool-sheet-label {
+  min-width: 0;
+  text-align: start;
 }
 
 .vertical {
@@ -312,8 +375,7 @@ const runCommand = (command: EditorCommand): void => {
     align-items: start;
   }
 
-  .tool-button,
-  .tool-overflow > summary {
+  .tool-button {
     width: var(--control-height);
     min-width: var(--control-height);
     flex: none;
@@ -323,26 +385,12 @@ const runCommand = (command: EditorCommand): void => {
     border-radius: var(--radius-sm);
   }
 
-  .tool-buttons > .tool-button:first-child {
-    border-radius: var(--radius-sm);
-  }
-
-  .tool-overflow {
-    width: var(--control-height);
-    display: block;
-    grid-column: 1;
-  }
-
-  .tool-overflow > summary {
-    border-width: 1px;
+  .tool-group > .tool-button:first-child,
+  .tool-overflow-trigger {
     border-radius: var(--radius-sm);
   }
 
   .tool-sheet {
-    position: absolute;
-    top: 0;
-    right: calc(100% + var(--space-2));
-    left: auto;
     width: calc(var(--control-height) + (2 * var(--space-2)));
     box-sizing: border-box;
     grid-template-columns: minmax(0, 1fr);
@@ -369,10 +417,23 @@ const runCommand = (command: EditorCommand): void => {
     position: relative;
     justify-content: center;
     padding: 0;
+    background: var(--background-light);
   }
 
   .tool-sheet button .icon {
     flex: none;
+  }
+
+  .tool-sheet-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 }
 </style>

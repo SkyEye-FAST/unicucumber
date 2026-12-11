@@ -183,6 +183,26 @@ button:disabled,
   background: var(--danger-hover);
 }
 
+.ui-button--danger-ghost {
+  border-color: var(--border-color);
+  background: var(--background-light);
+  color: var(--danger-text);
+}
+
+.ui-button--danger-ghost:hover:not(:disabled),
+.ui-button--danger-ghost:focus-visible:not(:disabled) {
+  border-color: color-mix(
+    in srgb,
+    var(--danger-color) 45%,
+    var(--border-color)
+  );
+  background: color-mix(
+    in srgb,
+    var(--danger-color) 10%,
+    var(--background-light)
+  );
+}
+
 .ui-button--quiet {
   background: transparent;
 }

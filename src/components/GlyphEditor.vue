@@ -103,137 +103,34 @@
         </GlyphGrid>
       </section>
 
-      <aside class="editor-control-stack">
-        <div class="editor-actions" data-tooltip-group>
-          <div class="action-group">
-            <button
-              v-if="hasSelection"
-              class="action-button icon-only ui-icon-button"
-              type="button"
-              :aria-label="$t('glyph_editor.cut_title')"
-              :data-tooltip="
-                shortcutTooltip($t('glyph_editor.cut_title'), 'cut')
-              "
-              @click="handleCut"
-            >
-              <i-material-symbols-content-cut class="icon" />
-            </button>
-            <button
-              v-if="hasSelection"
-              class="action-button icon-only ui-icon-button"
-              type="button"
-              :aria-label="$t('glyph_editor.copy_title')"
-              :data-tooltip="
-                shortcutTooltip($t('glyph_editor.copy_title'), 'copy')
-              "
-              @click="handleCopy"
-            >
-              <i-material-symbols-content-copy class="icon" />
-            </button>
-            <button
-              v-if="hasClipboardData"
-              class="action-button icon-only ui-icon-button"
-              type="button"
-              :aria-label="$t('glyph_editor.paste_title')"
-              :data-tooltip="
-                shortcutTooltip($t('glyph_editor.paste_title'), 'paste')
-              "
-              @click="handlePaste"
-            >
-              <i-material-symbols-content-paste class="icon" />
-            </button>
-            <button
-              class="action-button restore-action ui-button"
-              type="button"
-              :disabled="!hasUnsavedChanges || !activeGlyphId"
-              :aria-label="$t('editor.actions.restore.title')"
-              @click="restoreSavedGlyph"
-            >
-              <i-material-symbols-restore-page-outline class="icon" />
-              {{ $t('editor.actions.restore.button') }}
-            </button>
-            <button
-              class="action-button clear-action ui-button ui-button--danger"
-              :aria-label="$t('editor.actions.clear.title')"
-              type="button"
-              @click="handleClear"
-            >
-              <i-material-symbols-mop-outline class="icon" />
-              {{ $t('editor.actions.clear.button') }}
-            </button>
-            <button
-              class="action-button save-action ui-button ui-button--primary"
-              :data-tooltip="
-                shortcutTooltip(
-                  $t(
-                    currentGlyphIsManaged
-                      ? 'editor.actions.save.title'
-                      : 'editor.actions.add_to_glyphset.title',
-                  ),
-                  'save',
-                )
-              "
-              :disabled="
-                !hasUnsavedChanges || !currentCodePoint || isSavingGlyph
-              "
-              :aria-label="
-                $t(
-                  currentGlyphIsManaged
-                    ? 'editor.actions.save.title'
-                    : 'editor.actions.add_to_glyphset.title',
-                )
-              "
-              type="button"
-              @click="saveCurrentGlyph"
-            >
-              <i-material-symbols-save-outline class="icon" />
-              {{
-                $t(
-                  currentGlyphIsManaged
-                    ? 'editor.actions.save.button'
-                    : 'editor.actions.add_to_glyphset.button',
-                )
-              }}
-            </button>
-          </div>
-          <div class="history-controls">
-            <button
-              class="icon-button ui-icon-button"
-              :disabled="!canUndo"
-              type="button"
-              :aria-label="$t('editor.actions.undo.title')"
-              :data-tooltip="
-                shortcutTooltip($t('editor.actions.undo.title'), 'undo')
-              "
-              @click="handleUndo"
-            >
-              <i-material-symbols-undo class="icon" />
-            </button>
-            <button
-              class="icon-button ui-icon-button"
-              :disabled="!canRedo"
-              type="button"
-              :aria-label="$t('editor.actions.redo.title')"
-              :data-tooltip="
-                shortcutTooltip($t('editor.actions.redo.title'), 'redo')
-              "
-              @click="handleRedo"
-            >
-              <i-material-symbols-redo class="icon" />
-            </button>
-          </div>
-        </div>
-        <ToolButtons
-          v-model:model-value="drawValue"
-          v-model:current-tool="currentTool"
-          :disabled="shouldDisableTools"
-          :enable-selection="settings.enableSelection"
-          :draw-mode="settings.drawMode"
-          :current-draw-value="currentDrawValue"
-          @command="handleGridCommand"
-          @update:model-value="updateDrawValue"
-        />
-      </aside>
+      <EditorActionStack
+        :has-selection="hasSelection"
+        :has-clipboard-data="hasClipboardData"
+        :has-unsaved-changes="hasUnsavedChanges"
+        :active-glyph-id="activeGlyphId"
+        :current-glyph-is-managed="currentGlyphIsManaged"
+        :current-code-point="currentCodePoint"
+        :is-saving-glyph="isSavingGlyph"
+        :can-undo="canUndo"
+        :can-redo="canRedo"
+        :draw-value="drawValue"
+        :current-tool="currentTool"
+        :disable-tools="shouldDisableTools"
+        :enable-selection="settings.enableSelection"
+        :draw-mode="settings.drawMode"
+        :current-draw-value="currentDrawValue"
+        @cut="handleCut"
+        @copy="handleCopy"
+        @paste="handlePaste"
+        @restore="restoreSavedGlyph"
+        @clear="handleClear"
+        @save="saveCurrentGlyph"
+        @undo="handleUndo"
+        @redo="handleRedo"
+        @command="handleGridCommand"
+        @update:draw-value="updateDrawValue"
+        @update:current-tool="currentTool = $event"
+      />
       <GlyphNavigator
         ref="glyphNavigatorRef"
         v-show="!isGlyphLibraryExpanded"
@@ -351,7 +248,6 @@ import { useGlyphLibrary } from '@/composables/useGlyphLibrary'
 import { useLocalPreviewFont } from '@/composables/useLocalPreviewFont'
 import { useNotifications } from '@/composables/useNotifications'
 import { useSettings } from '@/composables/useSettings'
-import { useShortcuts } from '@/composables/useShortcuts'
 import {
   isShortcutInput,
   resolveShortcut,
@@ -378,6 +274,7 @@ import { scheduleIdleTask } from '@/utils/idleTask'
 
 import DialogBox from './DialogBox.vue'
 import DownloadButtons from './DownloadButtons.vue'
+import EditorActionStack from './EditorActionStack.vue'
 import EditorHeader from './EditorHeader.vue'
 import GlyphComposer from './GlyphComposer/GlyphComposer.vue'
 import GlyphGrid from './GlyphGrid.vue'
@@ -388,7 +285,6 @@ import HexCodeInput from './HexCodeInput.vue'
 import MobileCommandBar from './MobileCommandBar.vue'
 import SettingsSidebar from './SettingsSidebar.vue'
 import TextPreview from './TextPreview.vue'
-import ToolButtons from './ToolButtons.vue'
 
 interface DialogConfigExtended {
   title: string
@@ -403,7 +299,6 @@ const { t: $t } = useI18n()
 const { notify } = useNotifications()
 
 const { settings, showSettings } = useSettings()
-const { shortcutTooltip } = useShortcuts()
 const { effectivePreviewFont } = useLocalPreviewFont()
 const browserPreviewFont = effectivePreviewFont(
   () => settings.value.browserPreviewFont,
@@ -1512,13 +1407,6 @@ const handlePasteStart = (): void => {
   background-color: var(--info-color);
 }
 
-.editor-control-stack {
-  box-sizing: border-box;
-  width: min(100%, var(--editor-flow-max));
-  display: grid;
-  gap: var(--space-2);
-}
-
 .editor-canvas-column,
 .editor-output-stack {
   min-width: 0;
@@ -1537,63 +1425,6 @@ const handlePasteStart = (): void => {
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--space-3);
-}
-
-.editor-actions {
-  width: 100%;
-  margin: 0;
-  display: flex;
-  gap: var(--space-3);
-  justify-content: space-between;
-  align-items: center;
-}
-
-.action-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.action-button {
-  flex: none;
-}
-
-.action-button.icon-only {
-  padding: 0;
-  background: var(--background-light);
-  color: var(--text-secondary);
-}
-
-.action-button.icon-only .icon {
-  font-size: 20px;
-}
-
-.action-button.icon-only:hover,
-.action-button.icon-only:focus-visible {
-  background: var(--background-hover);
-  color: var(--text-color);
-}
-
-.action-button.restore-action {
-  color: var(--text-secondary);
-}
-
-.action-button .icon {
-  font-size: 20px;
-}
-
-.history-controls {
-  display: flex;
-  flex: none;
-  gap: var(--space-1);
-}
-
-.icon-button {
-  color: var(--text-secondary);
-}
-
-.icon-button .icon {
-  font-size: 20px;
 }
 
 .btn-close-sidebar {
@@ -1687,10 +1518,6 @@ const handlePasteStart = (): void => {
     order: 1;
   }
 
-  .editor-control-stack {
-    order: 2;
-  }
-
   .editor-output-stack {
     order: 4;
   }
@@ -1735,40 +1562,6 @@ const handlePasteStart = (): void => {
   .btn-close-sidebar {
     top: max(0.75rem, env(safe-area-inset-top));
     right: max(0.75rem, env(safe-area-inset-right));
-  }
-
-  .editor-actions {
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .action-group {
-    min-width: 0;
-    flex: 1;
-    flex-wrap: nowrap;
-  }
-
-  .restore-action {
-    display: none;
-  }
-
-  .action-button.icon-only {
-    display: none;
-  }
-
-  .save-action {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .action-button {
-    min-height: 2.75rem;
-    padding-inline: 0.65rem;
-    font-size: 0.8rem;
-  }
-
-  .history-controls {
-    gap: var(--space-1);
   }
 
   .copyright-text {
@@ -1824,46 +1617,6 @@ const handlePasteStart = (): void => {
     grid-column: 1;
     grid-row: 2;
   }
-
-  .editor-control-stack {
-    grid-column: 2;
-    grid-row: 1;
-    position: sticky;
-    top: var(--space-4);
-    width: var(--control-height);
-    align-content: start;
-    padding-top: 0.15rem;
-  }
-
-  .editor-control-stack .action-button {
-    width: var(--control-height);
-    position: relative;
-    overflow: visible;
-    padding: 0;
-    font-size: 0;
-    gap: 0;
-  }
-
-  .editor-control-stack .history-controls button {
-    position: relative;
-    overflow: visible;
-  }
-
-  .editor-actions,
-  .action-group,
-  .history-controls {
-    width: var(--control-height);
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .editor-actions {
-    align-items: center;
-  }
-
-  .action-group {
-    flex-wrap: nowrap;
-  }
 }
 
 @media (min-width: 1024px) {
@@ -1886,11 +1639,6 @@ const handlePasteStart = (): void => {
 
 @media (prefers-reduced-motion: reduce) {
   .container {
-    transition: none;
-  }
-
-  .editor-control-stack .action-button::after,
-  .editor-control-stack .history-controls button::after {
     transition: none;
   }
 }
