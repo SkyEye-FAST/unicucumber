@@ -81,7 +81,6 @@ export interface DialogConfig {
   cancelText?: string
   danger?: boolean
   hexValue?: string
-  width?: number
   displayMode?: string
   showProgress?: boolean
   progressCurrent?: number

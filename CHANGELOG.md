@@ -6,11 +6,13 @@ All notable changes follow the rules in [Versioning](docs/versioning.md).
 
 ### Changed
 
+- Migrate `DialogBox` to Reka UI `Dialog` with danger-dialog backdrop/focus protections, shared `.ui-button` styling, aligned responsive breakpoints, and non-blocking `NotificationCenter` interaction while dialogs are open.
 - Add `reka-ui` (`2.12.0`) and wrap the application root in `ConfigProvider` with synced locale, disabled body scroll lock, and localized assistive translations.
 - Update Unifont lookup data and chunks to 18.0.02.
 
 ### Fixed
 
+- Prevent `GlyphManager` single-image upload from opening an error `DialogBox` behind `ImageImportDialog` when preparing non-standard dimensions.
 - Add missing `--space-5` spacing token and unify `z-index` layering tokens so `DialogBox` always appears above full-screen modal workspaces.
 - Improve light/dark WCAG AA contrast for primary, danger, and selected states via semantic foreground/text tokens (`--on-primary`, `--on-danger`, `--primary-text`, `--danger-text`), and add `<meta name="color-scheme">` and root `color-scheme` declarations to prevent initial theme flash.
 - Localize the `CustomSelect` mobile modal close button label and add unit test coverage.

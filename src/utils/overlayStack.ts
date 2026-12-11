@@ -18,3 +18,11 @@ export const releaseOverlayLock = (): void => {
   const app = document.getElementById('app')
   if (app) app.inert = false
 }
+
+export const isNotificationEventTarget = (event: Event): boolean => {
+  const detail = (event as CustomEvent<{ originalEvent?: Event }>).detail
+  const target = detail?.originalEvent?.target ?? event.target
+  return (
+    target instanceof Element && target.closest('.notification-region') !== null
+  )
+}

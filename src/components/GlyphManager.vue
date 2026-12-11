@@ -218,7 +218,6 @@
       :cancel-text="dialog.cancelText"
       :danger="dialog.danger"
       :hex-value="dialog.hexValue || ''"
-      :width="dialog.width || 400"
       :display-mode="dialog.displayMode || ''"
       :custom-buttons="dialog.customButtons"
       :show-progress="dialog.showProgress || false"
@@ -1422,8 +1421,11 @@ const handleHexFileUpload = async (file: File): Promise<void> => {
   }
 }
 
+const hasStandardImageDimensions = (img: ImageWithDimensions): boolean =>
+  img.height === 16 && [4, 8, 12, 16, 20].includes(img.width)
+
 const validateImageDimensions = (img: ImageWithDimensions): boolean => {
-  if (img.height === 16 && [4, 8, 12, 16, 20].includes(img.width)) {
+  if (hasStandardImageDimensions(img)) {
     return true
   }
 
@@ -1559,7 +1561,7 @@ const handleImageFileUpload = async (files: File[]): Promise<void> => {
   if (files.length === 1 && files[0]) {
     try {
       const image = await loadImage(files[0])
-      if (!validateImageDimensions(image as ImageWithDimensions)) {
+      if (!hasStandardImageDimensions(image as ImageWithDimensions)) {
         pendingImageFile.value = files[0]
         return
       }
@@ -1754,17 +1756,17 @@ const processNextManualInputGlyph = (): void => {
       {
         text: $t('glyph_manager.manual_input.process'),
         action: 'process',
-        class: 'btn-primary',
+        class: 'ui-button--primary',
       },
       {
         text: $t('glyph_manager.manual_input.skip_one'),
         action: 'skipOne',
-        class: 'btn-secondary',
+        class: '',
       },
       {
         text: $t('glyph_manager.manual_input.skip_all'),
         action: 'skipAll',
-        class: 'btn-secondary',
+        class: '',
       },
     ],
     onConfirm: () => {},
@@ -1846,7 +1848,6 @@ const dialog = ref<DialogConfig>({
   cancelText: $t('dialog.cancel'),
   danger: false,
   hexValue: '',
-  width: 400,
   showProgress: false,
   progressCurrent: 0,
   progressTotal: 0,
