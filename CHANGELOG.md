@@ -6,6 +6,7 @@ All notable changes follow the rules in [Versioning](docs/versioning.md).
 
 ### Changed
 
+- Streamline global styles with a two-tier Sage+Grass semantic color palette, transient theme-switch transitions in `useTheme`, unified `accent-color` and `scrollbar-color` native UI styling, Tailwind `@theme inline` token mapping, and non-blocking web font preconnect links in `index.html`.
 - Migrate `SettingsSidebar` to Reka UI `Dialog` (modal below `1024px`, non-modal on desktop), `Switch`, and `RadioGroup` with `forced-colors` support, split sections into focused subcomponents under `src/components/Settings/`, and harden `EditorHeader` with dynamic theme-toggle labels, `aria-hidden` icons, external link attributes, and consolidated breakpoints.
 - Upgrade `ToolButtons` to Reka UI `ToggleGroup` and `Popover` with accessible selection/disabled wiring and labeled mobile overflow items, extract `EditorActionStack`, replace desktop `font-size: 0` label hiding with visually hidden spans, add visual dividers on the editor rail, and style Clear as a ghost danger action.
 - Migrate `CustomSelect` to Reka UI `Select` (desktop), `Combobox` (searchable desktop), and `Dialog` (narrow mobile modal), removing the global `pointerdown` listener while preserving `visualViewport` adaptation.

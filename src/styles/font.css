@@ -1,11 +1,6 @@
-/* Load the preferred web fonts when available; every stack keeps a local
-   fallback so offline or blocked font requests never prevent the editor from
-   rendering. */
-/* Noto Sans & Fira Code */
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Noto+Sans+SC:wght@100..900&family=Noto+Sans+TC:wght@100..900&display=swap');
-/* Plangothic P1 and P2 */
-@import url('https://fontsapi.zeoseven.com/150/main/result.css');
-@import url('https://fontsapi.zeoseven.com/152/main/result.css');
+/* External web fonts are loaded non-blockingly via index.html; every stack
+   keeps a local fallback so offline or blocked font requests never prevent the
+   editor from rendering. */
 
 .icon {
   font-weight: normal;

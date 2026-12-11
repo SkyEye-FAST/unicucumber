@@ -8,6 +8,18 @@
 
 /* Reuse the live application tokens, including light/dark theme changes. */
 @theme inline {
+  --color-canvas: var(--surface-canvas);
+  --color-panel: var(--surface-panel);
+  --color-elevated: var(--surface-elevated);
+  --color-control: var(--surface-control);
+  --color-primary: var(--primary-color);
+  --color-on-primary: var(--on-primary);
+  --color-primary-text: var(--primary-text);
+  --color-danger: var(--danger-color);
+  --color-on-danger: var(--on-danger);
+  --color-danger-text: var(--danger-text);
+  --color-border: var(--border-subtle);
+  --color-text: var(--text-default);
   --color-muted: var(--text-secondary);
   --color-glyph: var(--glyph-foreground-color);
   --color-glyph-background: var(--glyph-preview-background);

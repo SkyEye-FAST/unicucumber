@@ -6,6 +6,8 @@ export type ResolvedTheme = Exclude<ThemePreference, 'auto'>
 export const THEME_PREFERENCE_KEY = 'unicucumber_theme_preference'
 
 const SYSTEM_THEME_QUERY = '(prefers-color-scheme: dark)'
+const THEME_TRANSITION_CLASS = 'theme-transitioning'
+const THEME_TRANSITION_DURATION_MS = 200
 
 const preference = ref<ThemePreference>('auto')
 const resolvedTheme = ref<ResolvedTheme>('light')
@@ -14,6 +16,7 @@ const isDark = computed(() => resolvedTheme.value === 'dark')
 let mediaQuery: MediaQueryList | null = null
 let listenerAttached = false
 let initialized = false
+let transitionTimer: ReturnType<typeof setTimeout> | null = null
 
 const parseStoredPreference = (value: unknown): ThemePreference | null =>
   value === 'auto' || value === 'light' || value === 'dark' ? value : null
@@ -44,9 +47,33 @@ const loadPreference = (): ThemePreference => {
 const getSystemTheme = (): ResolvedTheme =>
   mediaQuery?.matches ? 'dark' : 'light'
 
-const applyResolvedTheme = (): void => {
+const clearThemeTransition = (): void => {
+  if (transitionTimer !== null) {
+    clearTimeout(transitionTimer)
+    transitionTimer = null
+  }
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.remove(THEME_TRANSITION_CLASS)
+  }
+}
+
+const triggerThemeTransition = (): void => {
+  if (typeof document === 'undefined') return
+  clearThemeTransition()
+  document.documentElement.classList.add(THEME_TRANSITION_CLASS)
+  transitionTimer = setTimeout(() => {
+    transitionTimer = null
+    document.documentElement.classList.remove(THEME_TRANSITION_CLASS)
+  }, THEME_TRANSITION_DURATION_MS)
+}
+
+const applyResolvedTheme = (animate = false): void => {
+  const previousTheme = resolvedTheme.value
   const nextTheme =
     preference.value === 'auto' ? getSystemTheme() : preference.value
+  if (animate && nextTheme !== previousTheme) {
+    triggerThemeTransition()
+  }
   resolvedTheme.value = nextTheme
 
   if (typeof document === 'undefined') return
@@ -92,7 +119,7 @@ export const setThemePreference = (value: ThemePreference): void => {
   preference.value = value
   persistPreference(preference.value)
   syncSystemListener()
-  applyResolvedTheme()
+  applyResolvedTheme(true)
 }
 
 export const toggleTheme = (): void => {
@@ -106,6 +133,7 @@ export const toggleTheme = (): void => {
 }
 
 export const disposeTheme = (): void => {
+  clearThemeTransition()
   removeSystemListener()
   mediaQuery = null
   initialized = false

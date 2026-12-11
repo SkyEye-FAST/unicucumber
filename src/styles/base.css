@@ -50,8 +50,6 @@
   --grid-preview-filled: rgba(0, 123, 255, 0.5);
 
   /* Effects */
-  --shadow-color: rgba(0, 0, 0, 0.1);
-  --modal-overlay: rgba(0, 0, 0, 0.5);
   --focus-ring: color-mix(in srgb, var(--primary-color) 45%, transparent);
 
   /* Theme motion */
@@ -59,14 +57,17 @@
   --theme-transition-curve: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Keep the surface transition, but never animate text color during a theme change. */
-*:not(
-  .tool-buttons,
-  .tool-buttons *,
-  .modal-button,
-  .glyph-preview *,
-  .unicode-char
-) {
+/* Animate surface transitions only during an explicit theme switch. */
+html.theme-transitioning
+  body
+  :not(
+    .tool-buttons,
+    .tool-buttons *,
+    .modal-button,
+    .glyph-preview *,
+    .unicode-char
+  ),
+html.theme-transitioning body {
   transition:
     background-color var(--theme-transition-time) var(--theme-transition-curve),
     border-color var(--theme-transition-time) var(--theme-transition-curve),
