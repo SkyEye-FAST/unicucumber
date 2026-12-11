@@ -16,6 +16,7 @@ All notable changes follow the rules in [Versioning](docs/versioning.md).
 
 ### Fixed
 
+- Limit service worker registration, update notices, and Settings update checks to installed PWA sessions, automatically unregister legacy service workers and Workbox shell caches in regular browser tabs, and fix update-check installation races, dismissed-notice deadlocks, reload reliability, and missing `navigator.serviceWorker` guards.
 - Prevent `GlyphManager` single-image upload from opening an error `DialogBox` behind `ImageImportDialog` when preparing non-standard dimensions.
 - Add missing `--space-5` spacing token and unify `z-index` layering tokens so `DialogBox` always appears above full-screen modal workspaces.
 - Improve light/dark WCAG AA contrast for primary, danger, and selected states via semantic foreground/text tokens (`--on-primary`, `--on-danger`, `--primary-text`, `--danger-text`), and add `<meta name="color-scheme">` and root `color-scheme` declarations to prevent initial theme flash.

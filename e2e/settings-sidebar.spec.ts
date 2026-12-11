@@ -363,7 +363,7 @@ test('close button returns focus to the settings trigger', async ({ page }) => {
   await expect(trigger).toBeFocused()
 })
 
-test('settings shows the application version and update-check control', async ({
+test('settings shows the application version and limits update checks to installed PWAs', async ({
   page,
 }) => {
   await loadEditor(page)
@@ -375,6 +375,33 @@ test('settings shows the application version and update-check control', async ({
   )
   await expect(
     drawer.getByRole('button', { name: 'Check for updates' }),
+  ).toHaveCount(0)
+
+  await page.addInitScript(() => {
+    const originalMatchMedia = window.matchMedia.bind(window)
+    window.matchMedia = (query: string) => {
+      if (query === '(display-mode: standalone)') {
+        return {
+          matches: true,
+          media: query,
+          onchange: null,
+          addListener() {},
+          removeListener() {},
+          addEventListener() {},
+          removeEventListener() {},
+          dispatchEvent: () => true,
+        } as MediaQueryList
+      }
+      return originalMatchMedia(query)
+    }
+  })
+
+  await loadEditor(page)
+  const standaloneSettings = await openSettings(page)
+  await expect(
+    standaloneSettings.drawer.getByRole('button', {
+      name: 'Check for updates',
+    }),
   ).toBeVisible()
 })
 

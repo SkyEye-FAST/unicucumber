@@ -117,23 +117,25 @@
                   >v{{ applicationVersion }}</output
                 >
               </div>
-              <p class="settings-hint">{{ $t('settings.updates.hint') }}</p>
-              <button
-                class="ui-button ui-button--primary update-check-button"
-                type="button"
-                :disabled="isCheckingPwaUpdates"
-                @click="void checkForPwaUpdates()"
-              >
-                <i-material-symbols-system-update-alt
-                  class="settings-icon"
-                  aria-hidden="true"
-                />
-                {{
-                  isCheckingPwaUpdates
-                    ? $t('settings.updates.checking')
-                    : $t('settings.updates.check')
-                }}
-              </button>
+              <template v-if="isInstalledPwa">
+                <p class="settings-hint">{{ $t('settings.updates.hint') }}</p>
+                <button
+                  class="ui-button ui-button--primary update-check-button"
+                  type="button"
+                  :disabled="isCheckingPwaUpdates"
+                  @click="void checkForPwaUpdates()"
+                >
+                  <i-material-symbols-system-update-alt
+                    class="settings-icon"
+                    aria-hidden="true"
+                  />
+                  {{
+                    isCheckingPwaUpdates
+                      ? $t('settings.updates.checking')
+                      : $t('settings.updates.check')
+                  }}
+                </button>
+              </template>
             </section>
 
             <footer class="settings-footer tw:grid tw:gap-2 tw:pt-3">
@@ -190,6 +192,7 @@ import { useI18n } from 'vue-i18n'
 import { useLocalPreviewFont } from '@/composables/useLocalPreviewFont'
 import { useSettings } from '@/composables/useSettings'
 import { useTheme } from '@/composables/useTheme'
+import { useInstalledPwa } from '@/platform/pwaEnvironment'
 import {
   checkForPwaUpdates,
   isCheckingPwaUpdates,
@@ -226,6 +229,7 @@ const { defaultSettings } = useSettings()
 const { preference, setPreference } = useTheme()
 const { removeLocalPreviewFont } = useLocalPreviewFont()
 const { t: $t, locale } = useI18n()
+const isInstalledPwa = useInstalledPwa()
 const applicationVersion =
   (import.meta.env.VITE_APP_VERSION as string) || '0.0.0'
 

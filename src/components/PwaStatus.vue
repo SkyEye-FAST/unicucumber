@@ -6,22 +6,38 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { registerSW } from 'virtual:pwa-register'
 import { useI18n } from 'vue-i18n'
 
 import { useNotifications } from '@/composables/useNotifications'
 import { flushPendingDrafts } from '@/platform/draftFlush'
+import {
+  activateWaitingServiceWorker,
+  cleanupLegacyServiceWorkers,
+  getServiceWorkerContainer,
+  useInstalledPwa,
+  waitForServiceWorkerUpdate,
+} from '@/platform/pwaEnvironment'
 import { registerPwaUpdateChecker } from '@/platform/pwaUpdateCheck'
 
 const { t: $t } = useI18n()
-const { notify } = useNotifications()
+const { notifications, notify } = useNotifications()
+const isInstalledPwa = useInstalledPwa()
 const online = ref(navigator.onLine)
 let updateServiceWorker: ((reloadPage?: boolean) => Promise<void>) | null = null
 let registration: ServiceWorkerRegistration | null = null
-let updateAvailable = false
+let hasRegisteredSw = false
+let isApplyingUpdate = false
+let activeUpdateNotificationId: number | null = null
 let unregisterPwaUpdateChecker: (() => void) | null = null
+
+const hasVisibleUpdateNotification = (): boolean =>
+  activeUpdateNotificationId !== null &&
+  notifications.value.some(
+    (notification) => notification.id === activeUpdateNotificationId,
+  )
 
 const updateOnlineState = (): void => {
   online.value = navigator.onLine
@@ -32,10 +48,17 @@ const updateOnlineState = (): void => {
 }
 
 const applyUpdate = async (): Promise<void> => {
+  if (isApplyingUpdate) return
+  isApplyingUpdate = true
   try {
     await flushPendingDrafts()
-    await updateServiceWorker?.(true)
+    const activated = await activateWaitingServiceWorker({
+      registration,
+      updateServiceWorker,
+    })
+    if (!activated) isApplyingUpdate = false
   } catch (error) {
+    isApplyingUpdate = false
     console.error(
       'Unable to preserve the draft before applying the update.',
       error,
@@ -45,9 +68,8 @@ const applyUpdate = async (): Promise<void> => {
 }
 
 const notifyUpdateAvailable = (): void => {
-  if (updateAvailable) return
-  updateAvailable = true
-  notify(
+  if (hasVisibleUpdateNotification()) return
+  activeUpdateNotificationId = notify(
     {
       tone: 'info',
       kind: 'update',
@@ -60,8 +82,35 @@ const notifyUpdateAvailable = (): void => {
   )
 }
 
+const registerInstalledPwaServiceWorker = (): void => {
+  if (!import.meta.env.PROD || !isInstalledPwa.value || hasRegisteredSw) return
+  if (!getServiceWorkerContainer()) return
+
+  hasRegisteredSw = true
+  updateServiceWorker = registerSW({
+    immediate: true,
+    onNeedRefresh() {
+      notifyUpdateAvailable()
+    },
+    onOfflineReady() {
+      notify({ tone: 'success', message: $t('pwa.offline_ready') })
+    },
+    onRegisterError(error) {
+      hasRegisteredSw = false
+      console.error('Service worker registration failed.', error)
+      notify({ tone: 'error', message: $t('pwa.registration_failed') })
+    },
+    onRegisteredSW(_swUrl, serviceWorkerRegistration) {
+      registration = serviceWorkerRegistration ?? null
+      if (serviceWorkerRegistration?.waiting) {
+        notifyUpdateAvailable()
+      }
+    },
+  })
+}
+
 const checkForUpdates = async (): Promise<void> => {
-  if (!import.meta.env.PROD) {
+  if (!import.meta.env.PROD || !isInstalledPwa.value) {
     notify({ tone: 'warning', message: $t('pwa.update_check_unavailable') })
     return
   }
@@ -70,15 +119,28 @@ const checkForUpdates = async (): Promise<void> => {
     return
   }
 
-  const activeRegistration =
-    registration ?? (await navigator.serviceWorker.getRegistration())
+  const serviceWorker = getServiceWorkerContainer()
+  if (!serviceWorker) {
+    notify({ tone: 'warning', message: $t('pwa.update_check_unavailable') })
+    return
+  }
+
+  let activeRegistration: ServiceWorkerRegistration | null = registration
+  if (!activeRegistration) {
+    try {
+      activeRegistration = (await serviceWorker.getRegistration()) ?? null
+    } catch (error) {
+      console.error('Unable to look up service worker registration.', error)
+      notify({ tone: 'error', message: $t('pwa.update_check_failed') })
+      return
+    }
+  }
   if (!activeRegistration) {
     notify({ tone: 'warning', message: $t('pwa.update_check_unavailable') })
     return
   }
 
   registration = activeRegistration
-  updateAvailable = Boolean(activeRegistration.waiting)
   try {
     await activeRegistration.update()
   } catch (error) {
@@ -86,34 +148,36 @@ const checkForUpdates = async (): Promise<void> => {
     notify({ tone: 'error', message: $t('pwa.update_check_failed') })
     return
   }
-  if (activeRegistration.waiting) {
+
+  const outcome = await waitForServiceWorkerUpdate(
+    activeRegistration,
+    Boolean(serviceWorker.controller),
+  )
+  if (outcome === 'ready') {
     notifyUpdateAvailable()
+  } else if (outcome === 'failed') {
+    notify({ tone: 'error', message: $t('pwa.update_check_failed') })
   } else {
     notify({ tone: 'success', message: $t('pwa.update_not_found') })
   }
 }
+
+watch(isInstalledPwa, (installed) => {
+  if (import.meta.env.PROD && installed) {
+    registerInstalledPwaServiceWorker()
+  }
+})
 
 onMounted(() => {
   window.addEventListener('online', updateOnlineState)
   window.addEventListener('offline', updateOnlineState)
   unregisterPwaUpdateChecker = registerPwaUpdateChecker(checkForUpdates)
   if (import.meta.env.PROD) {
-    updateServiceWorker = registerSW({
-      immediate: true,
-      onNeedRefresh() {
-        notifyUpdateAvailable()
-      },
-      onOfflineReady() {
-        notify({ tone: 'success', message: $t('pwa.offline_ready') })
-      },
-      onRegisterError(error) {
-        console.error('Service worker registration failed.', error)
-        notify({ tone: 'error', message: $t('pwa.registration_failed') })
-      },
-      onRegisteredSW(_swUrl, serviceWorkerRegistration) {
-        registration = serviceWorkerRegistration ?? null
-      },
-    })
+    if (isInstalledPwa.value) {
+      registerInstalledPwaServiceWorker()
+    } else {
+      void cleanupLegacyServiceWorkers()
+    }
   }
 })
 
@@ -123,6 +187,10 @@ onBeforeUnmount(() => {
   unregisterPwaUpdateChecker?.()
   unregisterPwaUpdateChecker = null
   registration = null
+  updateServiceWorker = null
+  hasRegisteredSw = false
+  isApplyingUpdate = false
+  activeUpdateNotificationId = null
 })
 </script>
 

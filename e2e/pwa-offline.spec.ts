@@ -1,5 +1,26 @@
 import { expect, test, type Page } from '@playwright/test'
 
+const emulateInstalledPwa = async (page: Page): Promise<void> => {
+  await page.addInitScript(() => {
+    const originalMatchMedia = window.matchMedia.bind(window)
+    window.matchMedia = (query: string) => {
+      if (query === '(display-mode: standalone)') {
+        return {
+          matches: true,
+          media: query,
+          onchange: null,
+          addListener() {},
+          removeListener() {},
+          addEventListener() {},
+          removeEventListener() {},
+          dispatchEvent: () => true,
+        } as MediaQueryList
+      }
+      return originalMatchMedia(query)
+    }
+  })
+}
+
 const expectEncodingInfoForLatinA = async (page: Page): Promise<void> => {
   await page.locator('.code-point-input input').fill('0041')
   await page.locator('.code-point-input input').press('Enter')
@@ -63,6 +84,7 @@ test('production shell reloads offline after service-worker installation', async
     'service-worker smoke test uses Chromium',
   )
 
+  await emulateInstalledPwa(page)
   await page.route(
     /^https:\/\/(fonts\.googleapis|fontsapi\.zeoseven)\.com\//,
     (route) => route.fulfill({ contentType: 'text/css', body: '' }),
@@ -196,4 +218,53 @@ test('production shell reloads offline after service-worker installation', async
   } finally {
     await context.setOffline(false)
   }
+})
+
+test('regular browser tabs skip service-worker registration, hide update checks, and clean up legacy workers', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    process.env.PWA_E2E !== '1',
+    'run against pnpm preview with PWA_E2E=1',
+  )
+  test.skip(
+    browserName !== 'chromium',
+    'service-worker smoke test uses Chromium',
+  )
+
+  await page.route(
+    /^https:\/\/(fonts\.googleapis|fontsapi\.zeoseven)\.com\//,
+    (route) => route.fulfill({ contentType: 'text/css', body: '' }),
+  )
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { name: 'UniCucumber' })).toBeVisible()
+
+  // Seed a legacy SW registration as if the user visited an older deployment.
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/sw.js', { scope: '/' })
+    await navigator.serviceWorker.ready
+  })
+  await expect
+    .poll(() =>
+      page.evaluate(
+        async () => (await navigator.serviceWorker.getRegistrations()).length,
+      ),
+    )
+    .toBeGreaterThan(0)
+
+  // Reloading in a regular browser tab should unregister the legacy SW.
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await expect
+    .poll(() =>
+      page.evaluate(
+        async () => (await navigator.serviceWorker.getRegistrations()).length,
+      ),
+    )
+    .toBe(0)
+
+  await page.getByRole('button', { name: 'Open settings' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Check for updates' }),
+  ).toHaveCount(0)
 })
