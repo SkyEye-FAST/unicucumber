@@ -380,7 +380,7 @@
     "open_text_preview": "開文覽",
     "title_cucumber": "翠",
     "title_uni": "匯",
-    "toggle_theme": "更迭色采"
+    "toggle_theme": "更迭色采（今{current}，轉{next}）"
   },
   "hex_input": {
     "apply": "施",

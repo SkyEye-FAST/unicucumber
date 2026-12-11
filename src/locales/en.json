@@ -380,7 +380,7 @@
     "open_text_preview": "Open text preview",
     "title_cucumber": "Cucumber",
     "title_uni": "Uni",
-    "toggle_theme": "Toggle color theme"
+    "toggle_theme": "Toggle color theme ({current}, switch to {next})"
   },
   "hex_input": {
     "apply": "Apply",

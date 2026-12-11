@@ -18,18 +18,20 @@
       <button
         class="modal-button ui-icon-button header-theme-action"
         type="button"
-        :aria-label="$t('header.toggle_theme')"
+        :aria-label="themeToggleLabel"
         @click="toggleTheme"
       >
         <i-material-symbols-brightness-auto
           v-if="preference === 'auto'"
           class="icon"
+          aria-hidden="true"
         />
         <i-material-symbols-light-mode
           v-else-if="preference === 'light'"
           class="icon"
+          aria-hidden="true"
         />
-        <i-material-symbols-dark-mode v-else class="icon" />
+        <i-material-symbols-dark-mode v-else class="icon" aria-hidden="true" />
       </button>
       <button
         class="modal-button ui-icon-button"
@@ -37,7 +39,7 @@
         :aria-label="$t('header.open_glyph_manager')"
         @click="$emit('toggleSidebar')"
       >
-        <i-material-symbols-glyphs class="icon" />
+        <i-material-symbols-glyphs class="icon" aria-hidden="true" />
       </button>
       <button
         class="modal-button ui-icon-button"
@@ -61,7 +63,7 @@
         :aria-label="$t('header.open_text_preview')"
         @click="handleOpenTextPreview"
       >
-        <i-material-symbols-text-fields class="icon" />
+        <i-material-symbols-text-fields class="icon" aria-hidden="true" />
       </button>
       <button
         class="modal-button ui-icon-button"
@@ -69,23 +71,27 @@
         :aria-label="$t('header.open_settings')"
         @click="handleOpenSettings"
       >
-        <i-material-symbols-settings class="icon" />
+        <i-material-symbols-settings class="icon" aria-hidden="true" />
       </button>
       <a
         class="modal-button ui-icon-button header-github-action"
         href="https://github.com/SkyEye-FAST/unicucumber"
+        target="_blank"
+        rel="noopener noreferrer"
         :aria-label="$t('header.github')"
       >
-        <i-fa6-brands-github class="icon" />
+        <i-fa6-brands-github class="icon" aria-hidden="true" />
       </a>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import { useI18n } from 'vue-i18n'
 
-import { useTheme } from '@/composables/useTheme'
+import { type ThemePreference, useTheme } from '@/composables/useTheme'
 
 const { t: $t } = useI18n()
 const { preference, toggleTheme } = useTheme()
@@ -98,6 +104,19 @@ const emit = defineEmits<{
   openTextPreview: [trigger: HTMLElement]
   toggleSidebar: []
 }>()
+
+const nextThemePreference: Record<ThemePreference, ThemePreference> = {
+  auto: 'light',
+  light: 'dark',
+  dark: 'auto',
+}
+
+const themeToggleLabel = computed(() =>
+  $t('header.toggle_theme', {
+    current: $t(`settings.appearance.${preference.value}`),
+    next: $t(`settings.appearance.${nextThemePreference[preference.value]}`),
+  }),
+)
 
 const handleOpenComposition = (event: MouseEvent): void => {
   if (event.currentTarget instanceof HTMLElement && compositionEnabled) {
@@ -194,19 +213,12 @@ const handleOpenTextPreview = (event: MouseEvent): void => {
   }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 479px) {
+  .header-theme-action,
   .header-github-action {
     display: none;
   }
-}
 
-@media (max-width: 479px) {
-  .header-theme-action {
-    display: none;
-  }
-}
-
-@media (max-width: 439px) {
   .logo {
     margin-right: 0;
   }

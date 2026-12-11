@@ -380,7 +380,7 @@
     "open_text_preview": "開啟文字預覽",
     "title_cucumber": "Cucumber",
     "title_uni": "Uni",
-    "toggle_theme": "切換色彩主題"
+    "toggle_theme": "切換色彩主題（目前：{current}，切換至{next}）"
   },
   "hex_input": {
     "apply": "套用",
