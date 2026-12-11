@@ -82,4 +82,48 @@ describe('CustomSelect', () => {
 
     wrapper.unmount()
   })
+
+  it('uses closeLabel for the mobile modal close button and falls back to ariaLabel', async () => {
+    installNarrowViewport()
+    installVisualViewport()
+
+    const withCloseLabel = mount(CustomSelect, {
+      attachTo: document.body,
+      props: {
+        ariaLabel: 'Unicode block',
+        closeLabel: '关闭Unicode区段',
+        mobileModal: true,
+        modelValue: 'basic-latin',
+        options: [{ label: 'Basic Latin', value: 'basic-latin' }],
+      },
+    })
+
+    await withCloseLabel.get('.custom-select__trigger').trigger('click')
+    await nextTick()
+    expect(
+      document.body
+        .querySelector('.custom-select__close')
+        ?.getAttribute('aria-label'),
+    ).toBe('关闭Unicode区段')
+    withCloseLabel.unmount()
+
+    const fallbackWrapper = mount(CustomSelect, {
+      attachTo: document.body,
+      props: {
+        ariaLabel: 'Unicode block',
+        mobileModal: true,
+        modelValue: 'basic-latin',
+        options: [{ label: 'Basic Latin', value: 'basic-latin' }],
+      },
+    })
+
+    await fallbackWrapper.get('.custom-select__trigger').trigger('click')
+    await nextTick()
+    expect(
+      document.body
+        .querySelector('.custom-select__close')
+        ?.getAttribute('aria-label'),
+    ).toBe('Unicode block')
+    fallbackWrapper.unmount()
+  })
 })

@@ -12,6 +12,7 @@ All notable changes follow the rules in [Versioning](docs/versioning.md).
 
 - Add missing `--space-5` spacing token and unify `z-index` layering tokens so `DialogBox` always appears above full-screen modal workspaces.
 - Improve light/dark WCAG AA contrast for primary, danger, and selected states via semantic foreground/text tokens (`--on-primary`, `--on-danger`, `--primary-text`, `--danger-text`), and add `<meta name="color-scheme">` and root `color-scheme` declarations to prevent initial theme flash.
+- Localize the `CustomSelect` mobile modal close button label and add unit test coverage.
 
 ## [1.12.1] - 2026-10-22
 

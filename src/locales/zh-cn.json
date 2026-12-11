@@ -544,6 +544,9 @@
       "version": "应用版本"
     }
   },
+  "select": {
+    "close": "关闭{label}"
+  },
   "storage": {
     "discard_draft": "丢弃",
     "draft_restore_failed": "无法恢复上次的草稿。",

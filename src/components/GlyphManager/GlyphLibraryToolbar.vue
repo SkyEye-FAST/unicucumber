@@ -57,6 +57,11 @@
             <CustomSelect
               :model-value="unicodePlane"
               :ariaLabel="$t('glyph_manager.library.unicode_plane_label')"
+              :close-label="
+                $t('select.close', {
+                  label: $t('glyph_manager.library.unicode_plane_label'),
+                })
+              "
               :options="unicodePlaneOptions"
               mobile-modal
               searchable
@@ -68,6 +73,11 @@
             <CustomSelect
               :model-value="unicodeBlock"
               :ariaLabel="$t('glyph_manager.library.unicode_block_label')"
+              :close-label="
+                $t('select.close', {
+                  label: $t('glyph_manager.library.unicode_block_label'),
+                })
+              "
               :disabled="unicodePlane === 'all'"
               :empty-label="$t('glyph_manager.library.no_matches')"
               :options="unicodeBlockOptions"
@@ -209,6 +219,11 @@
                 <CustomSelect
                   v-model="sheetColumns"
                   :ariaLabel="$t('glyph_manager.sheet_columns')"
+                  :close-label="
+                    $t('select.close', {
+                      label: $t('glyph_manager.sheet_columns'),
+                    })
+                  "
                   :options="sheetColumnOptions"
                   mobile-modal
                 />
@@ -218,6 +233,11 @@
                 <CustomSelect
                   v-model="sheetScale"
                   :ariaLabel="$t('glyph_manager.sheet_scale')"
+                  :close-label="
+                    $t('select.close', {
+                      label: $t('glyph_manager.sheet_scale'),
+                    })
+                  "
                   :options="sheetScaleOptions"
                   mobile-modal
                 />

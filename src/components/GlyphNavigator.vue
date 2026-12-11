@@ -5,6 +5,11 @@
         class="glyph-navigator__select"
         :model-value="blockId"
         :ariaLabel="t('glyph_manager.library.unicode_block_label')"
+        :close-label="
+          t('select.close', {
+            label: t('glyph_manager.library.unicode_block_label'),
+          })
+        "
         :empty-label="t('glyph_manager.library.no_matches')"
         :options="blockOptions"
         searchable

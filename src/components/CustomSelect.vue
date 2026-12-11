@@ -44,7 +44,7 @@
             <button
               class="custom-select__close"
               type="button"
-              :aria-label="`Close ${ariaLabel}`"
+              :aria-label="closeLabel ?? ariaLabel"
               @click="hide(true)"
             >
               <i-material-symbols-close aria-hidden="true" />
@@ -114,6 +114,7 @@ export interface CustomSelectOption {
 const props = withDefaults(
   defineProps<{
     ariaLabel: string
+    closeLabel?: string
     disabled?: boolean
     emptyLabel?: string
     modelValue: string | number

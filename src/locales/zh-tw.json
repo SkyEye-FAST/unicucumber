@@ -544,6 +544,9 @@
       "version": "應用程式版本"
     }
   },
+  "select": {
+    "close": "關閉{label}"
+  },
   "storage": {
     "discard_draft": "捨棄",
     "draft_restore_failed": "無法還原上次的草稿。",

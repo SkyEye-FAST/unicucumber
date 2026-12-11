@@ -544,6 +544,9 @@
       "version": "版本"
     }
   },
+  "select": {
+    "close": "關{label}"
+  },
   "storage": {
     "discard_draft": "棄",
     "draft_restore_failed": "嚮稿無以復。",

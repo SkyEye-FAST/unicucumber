@@ -51,6 +51,11 @@
             v-model="scale"
             class="batch-export-select"
             :ariaLabel="t('glyph_manager.batch_export.scale_label')"
+            :close-label="
+              t('select.close', {
+                label: t('glyph_manager.batch_export.scale_label'),
+              })
+            "
             :disabled="busy"
             :options="scaleOptions"
             mobile-modal

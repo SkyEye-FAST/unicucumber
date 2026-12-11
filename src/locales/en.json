@@ -544,6 +544,9 @@
       "version": "App version"
     }
   },
+  "select": {
+    "close": "Close {label}"
+  },
   "storage": {
     "discard_draft": "Discard",
     "draft_restore_failed": "The previous draft could not be restored.",
