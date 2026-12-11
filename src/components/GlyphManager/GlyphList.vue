@@ -383,7 +383,7 @@ onBeforeUnmount(() => {
 }
 
 .btn-icon.danger:hover {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 .select-all-row {
@@ -415,7 +415,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 4px;
   background-color: var(--danger-color);
-  color: white;
+  color: var(--on-danger);
   cursor: pointer;
   font-size: 0.9rem;
 }

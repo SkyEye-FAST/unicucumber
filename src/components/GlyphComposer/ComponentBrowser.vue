@@ -171,6 +171,6 @@ watch(() => props.codePoint, initialize)
 .browser-error {
   display: grid;
   gap: var(--space-2);
-  color: var(--danger-color, var(--text-color));
+  color: var(--danger-text, var(--text-color));
 }
 </style>

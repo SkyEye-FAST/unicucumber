@@ -492,7 +492,7 @@ const encodingInfo = computed(() => {
 }
 
 .code-point-input input[aria-invalid='true'] {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 .code-point-error {
@@ -506,7 +506,7 @@ const encodingInfo = computed(() => {
     color-mix(in srgb, var(--danger-color) 40%, var(--border-color));
   border-radius: var(--radius-sm);
   background: var(--dialog-background);
-  color: var(--danger-color);
+  color: var(--danger-text);
   font-size: 0.75rem;
 }
 
@@ -644,7 +644,7 @@ code.encoding-value {
 }
 
 .document-status.error {
-  color: var(--danger-color);
+  color: var(--danger-text);
   background: color-mix(in srgb, var(--danger-color) 10%, transparent);
   border-color: color-mix(in srgb, var(--danger-color) 30%, transparent);
   font-weight: 600;

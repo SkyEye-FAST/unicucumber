@@ -176,7 +176,7 @@ const runAction = (notification: AppNotification): void => {
 }
 
 .notification-symbol.error {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 .notification-symbol.info {

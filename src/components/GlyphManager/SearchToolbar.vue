@@ -190,7 +190,7 @@ const sheetScaleOptions: CustomSelectOption[] = [
   min-height: var(--control-height);
   padding: 0.55rem 0.85rem;
   background: var(--primary-color);
-  color: white;
+  color: var(--on-primary);
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;

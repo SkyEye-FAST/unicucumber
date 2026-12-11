@@ -109,7 +109,7 @@ watch(() => props.codePoint, loadIds)
 
 <style scoped>
 .ids-error {
-  color: var(--danger-color, var(--text-color));
+  color: var(--danger-text, var(--text-color));
 }
 
 .ids-error .ui-button {

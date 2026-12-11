@@ -236,7 +236,7 @@ const runCommand = (command: EditorCommand): void => {
 .tool-overflow > summary.active {
   border-color: var(--primary-color);
   background: var(--primary-color);
-  color: white;
+  color: var(--on-primary);
 }
 
 .tool-button:hover:not(.active),
@@ -289,7 +289,7 @@ const runCommand = (command: EditorCommand): void => {
 .tool-sheet button.active {
   border-color: var(--primary-color);
   background: var(--primary-color);
-  color: white;
+  color: var(--on-primary);
 }
 
 .vertical {

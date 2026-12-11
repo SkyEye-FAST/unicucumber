@@ -165,7 +165,7 @@ const pasteImage = async (): Promise<void> => {
 .btn-upload--primary {
   border-color: transparent;
   background: var(--primary-color);
-  color: white;
+  color: var(--on-primary);
 }
 
 .btn-upload--primary:hover {

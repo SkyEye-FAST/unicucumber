@@ -640,7 +640,7 @@ const exportSheet = (): void => {
     var(--primary-color) 11%,
     var(--background-light)
   );
-  color: var(--primary-darker);
+  color: var(--primary-text);
 }
 
 [data-theme='dark'] .library-action.is-active {
@@ -654,7 +654,6 @@ const exportSheet = (): void => {
     var(--primary-color) 18%,
     var(--background-light)
   );
-  color: var(--text-primary);
 }
 
 .library-export-backdrop {
@@ -799,7 +798,7 @@ const exportSheet = (): void => {
 
 .density-control input:checked + span {
   background: var(--primary-color);
-  color: white;
+  color: var(--on-primary);
   font-weight: 700;
 }
 

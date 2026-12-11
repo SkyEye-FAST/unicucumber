@@ -482,7 +482,6 @@ const handleDialogKeydown = (event: KeyboardEvent): void => {
   padding: 0.55rem 0.85rem;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  color: white;
   cursor: pointer;
   font-family: var(--normal-font);
   font-weight: 700;
@@ -490,6 +489,7 @@ const handleDialogKeydown = (event: KeyboardEvent): void => {
 
 .btn-primary {
   background: var(--primary-color);
+  color: var(--on-primary);
 }
 
 .btn-secondary {
@@ -500,6 +500,7 @@ const handleDialogKeydown = (event: KeyboardEvent): void => {
 
 .btn-danger {
   background: var(--danger-color);
+  color: var(--on-danger);
 }
 
 [data-theme='dark'] input[type='checkbox'] {

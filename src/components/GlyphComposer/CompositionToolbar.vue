@@ -95,7 +95,7 @@ const { t: $t } = useI18n()
 }
 
 .toolbar-danger {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 @media (max-width: 719px) {

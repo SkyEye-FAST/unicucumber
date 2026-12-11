@@ -293,7 +293,7 @@ const shareImage = async (): Promise<void> => {
   background: var(--primary-color);
   box-shadow: 0 1px 3px
     color-mix(in srgb, var(--primary-darker) 28%, transparent);
-  color: white;
+  color: var(--on-primary);
 }
 
 .download-button,

@@ -223,7 +223,7 @@ const chooseAction = (action: MobileAction): void => {
 
   .mobile-command-bar > button.active {
     background: var(--primary-color);
-    color: white;
+    color: var(--on-primary);
   }
 
   .mobile-command-bar > button span {
@@ -268,7 +268,7 @@ const chooseAction = (action: MobileAction): void => {
       var(--danger-color) 20%,
       var(--background-base)
     ) !important;
-    color: var(--danger-color) !important;
+    color: var(--danger-text) !important;
   }
 
   .mobile-command-bar--more {

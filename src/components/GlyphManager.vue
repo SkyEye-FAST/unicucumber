@@ -1946,7 +1946,7 @@ defineExpose({ handleEscape })
 
 .glyph-library-status.is-error {
   flex-direction: column;
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 .glyph-library-spinner {

@@ -683,7 +683,7 @@ onBeforeUnmount(() => {
 }
 
 .preview-status.error {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 .text-preview-overlay-enter-active,

@@ -338,7 +338,7 @@ const handleKeydown = (event: KeyboardEvent): void => {
 }
 
 .import-error {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 .pixel-preview {

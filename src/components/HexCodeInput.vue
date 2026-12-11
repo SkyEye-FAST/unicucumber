@@ -210,7 +210,7 @@ const copyHex = async (): Promise<void> => {
 }
 
 .hex-feedback.error {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 @media (max-width: 519px) {

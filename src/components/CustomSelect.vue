@@ -453,7 +453,7 @@ onBeforeUnmount(() => {
 }
 
 .custom-select__option.is-selected {
-  color: var(--primary-darker);
+  color: var(--primary-text);
   font-weight: 700;
 }
 

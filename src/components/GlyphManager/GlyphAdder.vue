@@ -323,13 +323,13 @@ watch(
 
 .btn-add,
 .btn-clear {
-  color: white;
   border: none;
   font-size: 0.9em;
 }
 
 .btn-add {
   background: var(--primary-color);
+  color: var(--on-primary);
 }
 
 .btn-add:disabled,
@@ -354,6 +354,7 @@ watch(
 
 .btn-clear {
   background: var(--danger-color);
+  color: var(--on-danger);
 }
 
 .btn-clear:hover {

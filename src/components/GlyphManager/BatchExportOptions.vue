@@ -212,12 +212,8 @@ fieldset {
     var(--primary-color) 12%,
     var(--background-light)
   );
-  color: var(--primary-darker);
+  color: var(--primary-text);
   font-weight: 600;
-}
-
-[data-theme='dark'] .batch-export-scope-pill.is-selected {
-  color: var(--text-primary);
 }
 
 .batch-export-scope-name {
@@ -241,13 +237,7 @@ fieldset {
 
 .batch-export-scope-pill.is-selected .batch-export-scope-count {
   background: color-mix(in srgb, var(--primary-color) 20%, transparent);
-  color: var(--primary-darker);
-}
-
-[data-theme='dark']
-  .batch-export-scope-pill.is-selected
-  .batch-export-scope-count {
-  color: var(--text-primary);
+  color: var(--primary-text);
 }
 
 .batch-export-characters {

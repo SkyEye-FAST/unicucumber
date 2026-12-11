@@ -178,7 +178,7 @@ const handleOperationChange = (event: Event): void => {
 
 .layer-delete:hover:not(:disabled),
 .layer-delete:focus-visible {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 @media (max-width: 719px) {

@@ -1613,7 +1613,7 @@ const confirmReset = (): void => {
 
 .local-font-error {
   margin: 0;
-  color: var(--danger-color);
+  color: var(--danger-text);
   font-size: 0.78rem;
   line-height: 1.4;
 }
@@ -1646,12 +1646,12 @@ const confirmReset = (): void => {
 }
 
 .settings-footer-action.reset-button:hover {
-  color: var(--danger-color);
+  color: var(--danger-text);
   background: color-mix(in srgb, var(--danger-color) 8%, transparent);
 }
 
 .settings-footer-action.reset-button:hover .settings-icon {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 /* Drawer motion and responsive adjustments. */

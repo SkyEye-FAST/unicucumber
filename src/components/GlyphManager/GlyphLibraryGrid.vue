@@ -885,7 +885,7 @@ defineExpose({
   border: 1px solid var(--border-hover);
   border-radius: 3px;
   background: var(--input-background);
-  color: white;
+  color: var(--on-primary);
   font-size: 0.9rem;
 }
 
@@ -972,7 +972,7 @@ defineExpose({
     var(--primary-color) 13%,
     var(--background-light)
   );
-  color: var(--primary-darker);
+  color: var(--primary-text);
   font-family: var(--normal-font);
   font-size: 0.56rem;
   font-weight: 700;

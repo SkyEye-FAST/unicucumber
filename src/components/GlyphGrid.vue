@@ -1475,7 +1475,7 @@ defineExpose({
 }
 
 .header-cell.alternate {
-  color: var(--danger-color);
+  color: var(--danger-text);
 }
 
 .cell {
@@ -1561,7 +1561,7 @@ defineExpose({
 
 .context-toolbar .confirm {
   background: var(--primary-color);
-  color: white;
+  color: var(--on-primary);
 }
 
 .nudge-controls {

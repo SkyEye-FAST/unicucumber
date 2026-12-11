@@ -962,7 +962,7 @@ onUnmounted(() => {
 
 .composition-code-point-error {
   margin: var(--space-1) 0 0;
-  color: var(--danger-color, var(--text-color));
+  color: var(--danger-text, var(--text-color));
   font-size: 0.8rem;
 }
 
