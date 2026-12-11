@@ -4,6 +4,8 @@ All notable changes follow the rules in [Versioning](docs/versioning.md).
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-12
+
 ### Changed
 
 - Streamline global styles with a two-tier Sage+Grass semantic color palette, transient theme-switch transitions in `useTheme`, unified `accent-color` and `scrollbar-color` native UI styling, Tailwind `@theme inline` token mapping, and non-blocking web font preconnect links in `index.html`.
