@@ -544,6 +544,9 @@
       "version": "應用程式版本"
     }
   },
+  "reka": {
+    "combobox_trigger": "展開選項清單"
+  },
   "select": {
     "close": "關閉{label}"
   },

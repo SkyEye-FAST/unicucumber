@@ -544,6 +544,9 @@
       "version": "App version"
     }
   },
+  "reka": {
+    "combobox_trigger": "Show popup"
+  },
   "select": {
     "close": "Close {label}"
   },

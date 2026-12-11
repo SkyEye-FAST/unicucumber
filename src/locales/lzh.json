@@ -544,6 +544,9 @@
       "version": "版本"
     }
   },
+  "reka": {
+    "combobox_trigger": "展選單"
+  },
   "select": {
     "close": "關{label}"
   },

@@ -544,6 +544,9 @@
       "version": "应用版本"
     }
   },
+  "reka": {
+    "combobox_trigger": "展开选项列表"
+  },
   "select": {
     "close": "关闭{label}"
   },
